@@ -1,0 +1,705 @@
+﻿code_ons;ward;borough;arrets_total;stations_metro_dlr;gares_elizabeth_overground;gares_national_rail;arrets_tram;arrets_bus;lignes_differentes;superficie_km2;population;arrets_par_km2;arrets_pour_10000_hab
+E05014053;Abbey;Barking and Dagenham;8;0;0;0;0;8;12;0.46;4638;17.4;17.2
+E05014054;Alibon;Barking and Dagenham;16;1;0;0;0;16;6;1.44;10454;11.1;15.3
+E05014055;Barking Riverside;Barking and Dagenham;30;0;1;1;0;29;7;4.43;12706;6.8;23.6
+E05014056;Beam;Barking and Dagenham;12;0;0;0;0;12;6;2.76;9685;4.4;12.4
+E05014057;Becontree;Barking and Dagenham;15;0;0;0;0;15;8;0.92;10503;16.4;14.3
+E05014058;Chadwell Heath;Barking and Dagenham;20;0;0;0;0;20;9;3.54;15488;5.7;12.9
+E05014059;Eastbrook & Rush Green;Barking and Dagenham;12;0;0;0;0;12;7;3.36;9343;3.6;12.8
+E05014060;Eastbury;Barking and Dagenham;18;1;0;0;0;18;5;2.13;16215;8.5;11.1
+E05014061;Gascoigne;Barking and Dagenham;12;0;0;0;0;12;9;0.92;14243;13.0;8.4
+E05014062;Goresbrook;Barking and Dagenham;20;2;0;0;0;20;7;1.61;13593;12.4;14.7
+E05014063;Heath;Barking and Dagenham;18;0;0;0;0;18;10;1.08;9921;16.7;18.1
+E05014064;Longbridge;Barking and Dagenham;14;1;0;0;0;14;7;1.66;14370;8.4;9.7
+E05014065;Mayesbrook;Barking and Dagenham;12;1;0;0;0;12;8;1.67;16421;7.2;7.3
+E05014066;Northbury;Barking and Dagenham;9;1;1;1;0;9;16;0.98;13882;9.1;6.5
+E05014067;Parsloes;Barking and Dagenham;26;1;0;0;0;26;10;2.15;15988;12.1;16.3
+E05014068;Thames View;Barking and Dagenham;12;0;0;0;0;12;4;1.54;6527;7.8;18.4
+E05014069;Valence;Barking and Dagenham;23;0;0;0;0;23;11;1.5;16123;15.3;14.3
+E05014070;Village;Barking and Dagenham;16;1;0;0;0;15;7;2.24;13366;7.1;12.0
+E05014071;Whalebone;Barking and Dagenham;22;0;0;0;0;22;13;1.7;14829;12.9;14.8
+E05013628;Barnet Vale;Barnet;33;1;0;1;0;33;17;3.53;17208;9.3;19.2
+E05013629;Brunswick Park;Barnet;27;0;0;0;0;27;10;3.04;16380;8.9;16.5
+E05013630;Burnt Oak;Barnet;25;1;0;0;0;25;16;2.53;22457;9.9;11.1
+E05013631;Childs Hill;Barnet;29;1;0;0;0;29;23;2.94;20713;9.9;14.0
+E05013632;Colindale North;Barnet;13;1;0;0;0;13;8;1.04;13752;12.5;9.5
+E05013633;Colindale South;Barnet;21;1;0;0;0;21;12;1.53;22597;13.7;9.3
+E05013634;Cricklewood;Barnet;33;0;0;2;0;33;22;2.01;11174;16.4;29.5
+E05013635;East Barnet;Barnet;27;0;0;1;0;26;10;3.88;18388;7.0;14.7
+E05013636;East Finchley;Barnet;22;0;0;0;0;22;11;2.46;16877;9.0;13.0
+E05013637;Edgware;Barnet;43;1;0;1;0;42;23;3.36;20609;12.8;20.9
+E05013638;Edgwarebury;Barnet;20;0;0;0;0;20;11;7.18;12746;2.8;15.7
+E05013639;Finchley Church End;Barnet;26;1;0;0;0;26;15;3.0;19142;8.7;13.6
+E05013640;Friern Barnet;Barnet;26;0;0;1;0;25;14;2.76;19640;9.4;13.2
+E05013641;Garden Suburb;Barnet;89;1;0;0;0;89;19;4.29;12328;20.7;72.2
+E05013642;Golders Green;Barnet;20;1;0;0;0;20;17;1.64;15681;12.2;12.8
+E05013643;Hendon;Barnet;29;1;0;0;0;29;18;3.35;23236;8.7;12.5
+E05013644;High Barnet;Barnet;37;0;0;0;0;37;15;8.12;12369;4.6;29.9
+E05013645;Mill Hill;Barnet;45;1;0;1;0;45;15;7.89;19501;5.7;23.1
+E05013646;Totteridge & Woodside;Barnet;27;2;0;0;0;26;9;9.55;15437;2.8;17.5
+E05013647;Underhill;Barnet;17;0;0;0;0;17;11;2.54;12580;6.7;13.5
+E05013648;West Finchley;Barnet;23;2;0;0;0;22;18;2.43;19778;9.5;11.6
+E05013649;West Hendon;Barnet;25;0;0;1;0;25;28;3.15;19105;7.9;13.1
+E05013650;Whetstone;Barnet;23;1;0;1;0;23;14;2.39;11788;9.6;19.5
+E05013651;Woodhouse;Barnet;27;0;0;0;0;27;16;2.21;14601;12.2;18.5
+E05011217;Barnehurst;Bexley;18;0;0;0;0;18;8;2.13;11987;8.5;15.0
+E05011218;Belvedere;Bexley;43;0;0;2;0;41;17;4.95;18689;8.7;23.0
+E05011219;Bexleyheath;Bexley;35;0;0;0;0;35;23;3.64;16923;9.6;20.7
+E05011220;Blackfen & Lamorbey;Bexley;25;0;0;0;0;25;7;2.91;17049;8.6;14.7
+E05011221;Blendon & Penhill;Bexley;28;0;0;1;0;27;10;3.38;15624;8.3;17.9
+E05011222;Crayford;Bexley;32;0;0;1;0;32;11;5.09;16975;6.3;18.9
+E05011223;Crook Log;Bexley;30;0;0;0;0;30;15;2.66;15811;11.3;19.0
+E05011224;East Wickham;Bexley;27;0;0;0;0;27;10;2.81;16635;9.6;16.2
+E05011225;Erith;Bexley;31;0;0;1;0;30;10;2.42;14326;12.8;21.6
+E05011226;Falconwood & Welling;Bexley;31;0;0;0;0;31;11;3.27;17243;9.5;18.0
+E05011227;Longlands;Bexley;12;0;0;0;0;12;2;1.88;10071;6.4;11.9
+E05011228;Northumberland Heath;Bexley;19;0;0;0;0;19;9;1.71;11817;11.1;16.1
+E05011230;Sidcup;Bexley;40;0;0;2;0;39;14;4.0;16181;10.0;24.7
+E05011231;Slade Green & Northend;Bexley;21;0;0;1;0;20;6;4.33;14274;4.9;14.7
+E05011229;St Mary's & St James;Bexley;31;0;0;1;0;31;10;8.75;10880;3.5;28.5
+E05011232;Thamesmead East;Bexley;23;0;0;1;0;23;17;4.29;16536;5.4;13.9
+E05011233;West Heath;Bexley;29;0;0;0;0;29;8;2.37;16082;12.3;18.0
+E05013496;Alperton;Brent;13;1;0;0;0;13;11;1.84;16055;7.1;8.1
+E05013497;Barnhill;Brent;11;1;0;0;0;11;10;2.15;11175;5.1;9.8
+E05013498;Brondesbury Park;Brent;17;0;2;0;0;17;12;1.73;13210;9.8;12.9
+E05013499;Cricklewood & Mapesbury;Brent;13;1;0;0;0;13;12;1.23;13957;10.5;9.3
+E05013500;Dollis Hill;Brent;30;1;0;0;0;30;14;3.01;22514;10.0;13.3
+E05013501;Harlesden & Kensal Green;Brent;18;1;1;0;0;18;14;1.54;20345;11.7;8.8
+E05013502;Kenton;Brent;32;3;1;0;0;32;17;3.08;17637;10.4;18.1
+E05013503;Kilburn;Brent;23;1;1;0;0;23;17;0.94;15995;24.5;14.4
+E05013504;Kingsbury;Brent;20;0;0;0;0;20;17;1.36;11328;14.7;17.7
+E05013505;Northwick Park;Brent;16;2;1;0;0;14;13;2.51;12435;6.4;12.9
+E05013506;Preston;Brent;17;2;0;0;0;17;10;1.75;12744;9.7;13.3
+E05013507;Queens Park;Brent;26;2;4;0;0;24;15;1.66;16346;15.7;15.9
+E05013508;Queensbury;Brent;20;2;0;0;0;20;19;2.16;17589;9.3;11.4
+E05013509;Roundwood;Brent;23;0;0;0;0;23;13;1.84;16565;12.5;13.9
+E05013510;Stonebridge;Brent;40;1;1;0;0;40;16;4.01;21929;10.0;18.2
+E05013511;Sudbury;Brent;14;2;1;1;0;13;13;1.66;14215;8.5;9.8
+E05013512;Tokyngton;Brent;8;1;1;1;0;7;9;1.46;10803;5.5;7.4
+E05013513;Welsh Harp;Brent;22;0;0;0;0;22;13;3.58;17862;6.1;12.3
+E05013514;Wembley Central;Brent;18;2;1;1;0;18;19;1.72;18229;10.5;9.9
+E05013515;Wembley Hill;Brent;21;0;1;1;0;21;17;1.55;16244;13.6;12.9
+E05013516;Wembley Park;Brent;13;1;0;1;0;12;11;0.99;16144;13.1;8.1
+E05013517;Willesden Green;Brent;13;2;0;0;0;12;11;1.47;18880;8.8;6.9
+E05013987;Beckenham Town & Copers Cope;Bromley;36;0;0;2;1;35;13;3.0;16992;12.0;21.2
+E05013988;Bickley & Sundridge;Bromley;38;0;0;2;0;37;10;6.45;18132;5.9;21.0
+E05013989;Biggin Hill;Bromley;32;0;0;0;0;32;7;8.66;10827;3.7;29.6
+E05013990;Bromley Common & Holwood;Bromley;47;0;0;0;0;47;15;7.0;19125;6.7;24.6
+E05013991;Bromley Town;Bromley;35;0;0;2;0;35;25;3.34;16039;10.5;21.8
+E05013992;Chelsfield;Bromley;32;0;0;2;0;31;9;9.01;11398;3.6;28.1
+E05013993;Chislehurst;Bromley;34;0;0;1;0;34;14;10.04;15587;3.4;21.8
+E05013994;Clock House;Bromley;36;0;0;3;3;35;14;2.44;17719;14.8;20.3
+E05013995;Crystal Palace & Anerley;Bromley;31;0;3;3;0;31;22;2.02;12171;15.3;25.5
+E05013996;Darwin;Bromley;63;0;0;0;0;63;10;33.64;5753;1.9;109.5
+E05013997;Farnborough & Crofton;Bromley;44;0;0;0;0;44;16;5.53;17760;8.0;24.8
+E05013998;Hayes & Coney Hall;Bromley;49;0;0;1;0;48;13;11.85;16186;4.1;30.3
+E05013999;Kelsey & Eden Park;Bromley;37;0;0;2;1;36;12;4.96;16178;7.5;22.9
+E05014000;Mottingham;Bromley;17;0;0;1;0;17;10;3.0;11918;5.7;14.3
+E05014001;Orpington;Bromley;38;0;0;0;0;38;18;3.3;12283;11.5;30.9
+E05014002;Penge & Cator;Bromley;33;0;1;4;0;32;15;3.06;19351;10.8;17.1
+E05014003;Petts Wood & Knoll;Bromley;39;0;0;2;0;38;22;4.81;17532;8.1;22.2
+E05014004;Plaistow;Bromley;14;0;0;1;0;14;9;2.24;13691;6.2;10.2
+E05014005;Shortlands & Park Langley;Bromley;43;0;0;2;0;43;13;4.55;16205;9.5;26.5
+E05014006;St Mary Cray;Bromley;59;0;0;1;0;58;15;8.83;19002;6.7;31.0
+E05014007;St Paul's Cray;Bromley;39;0;0;1;0;39;13;8.65;17569;4.5;22.2
+E05014008;West Wickham;Bromley;26;0;0;1;0;25;10;3.73;14630;7.0;17.8
+E05013652;Belsize;Camden;19;2;0;0;0;18;12;1.01;12240;18.9;15.5
+E05013653;Bloomsbury;Camden;29;6;0;0;0;28;50;1.24;13834;23.3;21.0
+E05013654;Camden Square;Camden;13;0;0;0;0;13;9;0.46;7643;28.1;17.0
+E05013655;Camden Town;Camden;20;1;1;0;0;20;22;0.61;6374;32.6;31.4
+E05013656;Fortune Green;Camden;16;0;0;0;0;16;12;1.02;11409;15.7;14.0
+E05013657;Frognal;Camden;12;0;0;0;0;12;9;1.15;7880;10.4;15.2
+E05013658;Gospel Oak;Camden;15;1;1;0;0;14;8;0.79;11329;19.0;13.2
+E05013659;Hampstead Town;Camden;15;1;1;0;0;15;11;2.21;7941;6.8;18.9
+E05013660;Haverstock;Camden;16;1;1;0;0;16;13;0.73;11830;21.9;13.5
+E05013661;Highgate;Camden;25;0;1;0;0;25;12;3.22;10028;7.8;24.9
+E05013662;Holborn & Covent Garden;Camden;31;3;1;0;0;31;47;1.11;11428;28.0;27.1
+E05013663;Kentish Town North;Camden;13;1;0;0;0;13;8;0.56;6864;23.3;18.9
+E05013664;Kentish Town South;Camden;16;1;1;1;0;16;16;0.82;10787;19.5;14.8
+E05013665;Kilburn;Camden;17;0;1;0;0;17;15;0.66;12230;25.9;13.9
+E05013666;King's Cross;Camden;15;1;0;2;0;14;29;1.08;12972;13.9;11.6
+E05013667;Primrose Hill;Camden;14;1;0;0;0;14;14;1.34;12600;10.4;11.1
+E05013668;Regent's Park;Camden;25;4;1;1;0;25;35;1.35;12536;18.6;19.9
+E05013670;South Hampstead;Camden;21;2;1;0;0;20;17;0.81;12368;26.1;17.0
+E05013669;St Pancras & Somers Town;Camden;14;0;0;0;0;14;27;0.82;13383;17.0;10.5
+E05013671;West Hampstead;Camden;18;2;2;1;0;16;12;0.81;10982;22.2;16.4
+E05009288;Aldersgate;City of London;4;0;0;0;0;4;5;0.1;2885;40.8;13.9
+E05009289;Aldgate;City of London;3;0;0;1;0;2;11;0.12;;26.1;
+E05009290;Bassishaw;City of London;2;0;0;0;0;2;2;0.11;;18.7;
+E05009291;Billingsgate;City of London;1;0;0;0;0;1;2;0.09;473;11.6;21.1
+E05009292;Bishopsgate;City of London;7;1;1;1;0;7;29;0.25;1550;27.6;45.2
+E05009293;Bread Street;City of London;7;1;0;0;0;6;20;0.09;;78.7;
+E05009294;Bridge;City of London;1;0;0;0;0;1;15;0.07;;15.4;
+E05009295;Broad Street;City of London;3;1;0;0;0;2;9;0.08;;36.6;
+E05009296;Candlewick;City of London;5;1;0;0;0;4;17;0.05;;98.0;
+E05009297;Castle Baynard;City of London;7;1;0;1;0;7;26;0.28;529;24.9;132.3
+E05009298;Cheap;City of London;6;1;0;0;0;5;16;0.09;;64.5;
+E05009299;Coleman Street;City of London;7;1;1;1;0;6;12;0.15;;46.7;
+E05009300;Cordwainer;City of London;4;0;0;0;0;4;15;0.06;;65.6;
+E05009301;Cornhill;City of London;6;1;0;0;0;5;21;0.06;;93.8;
+E05009302;Cripplegate;City of London;4;0;0;0;0;4;5;0.12;3933;32.0;10.2
+E05009303;Dowgate;City of London;2;1;0;1;0;2;8;0.07;;29.0;
+E05009304;Farringdon Within;City of London;10;1;0;2;0;10;31;0.25;1603;40.5;62.4
+E05009305;Farringdon Without;City of London;9;0;0;0;0;9;25;0.3;916;29.8;98.3
+E05009306;Langbourn;City of London;2;1;0;0;0;1;9;0.05;;37.7;
+E05009307;Lime Street;City of London;3;0;0;0;0;3;14;0.05;;58.8;
+E05009308;Portsoken;City of London;3;1;0;0;0;3;18;0.06;2560;52.6;11.7
+E05009309;Queenhithe;City of London;1;0;0;0;0;1;1;0.04;705;22.2;14.2
+E05009310;Tower;City of London;5;1;0;1;0;4;11;0.19;477;26.7;104.8
+E05009311;Vintry;City of London;2;1;0;0;0;2;13;0.08;;26.0;
+E05009312;Walbrook;City of London;4;2;0;0;0;2;18;0.07;;53.3;
+E05011462;Addiscombe East;Croydon;17;0;0;0;4;16;10;1.55;11737;11.0;14.5
+E05011463;Addiscombe West;Croydon;16;0;0;0;2;15;13;1.34;17001;12.0;9.4
+E05011464;Bensham Manor;Croydon;18;0;0;1;0;17;10;1.45;17972;12.4;10.0
+E05011465;Broad Green;Croydon;22;0;1;1;2;21;15;1.95;21533;11.3;10.2
+E05011466;Coulsdon Town;Croydon;45;0;0;3;0;45;11;4.52;16359;10.0;27.5
+E05011467;Crystal Palace & Upper Norwood;Croydon;37;0;0;0;0;37;12;2.59;17022;14.3;21.7
+E05011468;Fairfield;Croydon;29;0;1;2;7;26;38;1.48;19656;19.6;14.8
+E05011469;Kenley;Croydon;19;0;0;1;0;19;5;5.17;11427;3.7;16.6
+E05011470;New Addington North;Croydon;19;0;0;0;1;19;5;1.41;10894;13.5;17.4
+E05011471;New Addington South;Croydon;27;0;0;0;2;27;6;2.5;11622;10.8;23.2
+E05011472;Norbury & Pollards Hill;Croydon;10;0;0;0;0;10;5;1.33;12575;7.5;8.0
+E05011473;Norbury Park;Croydon;15;0;0;1;0;15;16;2.26;11294;6.6;13.3
+E05011474;Old Coulsdon;Croydon;43;0;0;0;0;43;4;6.95;10311;6.2;41.7
+E05011475;Park Hill & Whitgift;Croydon;8;0;0;0;2;7;7;1.99;6111;4.0;13.1
+E05011476;Purley & Woodcote;Croydon;48;0;0;2;0;47;19;5.08;16821;9.4;28.5
+E05011477;Purley Oaks & Riddlesdown;Croydon;16;0;0;3;0;14;13;2.45;10531;6.5;15.2
+E05011478;Sanderstead;Croydon;32;0;0;1;0;32;7;7.56;16181;4.2;19.8
+E05011479;Selhurst;Croydon;14;0;0;0;0;14;8;1.3;13636;10.8;10.3
+E05011480;Selsdon & Addington Village;Croydon;38;0;0;0;2;37;12;5.21;10036;7.3;37.9
+E05011481;Selsdon Vale & Forestdale;Croydon;28;0;0;0;1;28;9;4.91;10098;5.7;27.7
+E05011482;Shirley North;Croydon;29;0;0;0;1;29;11;3.12;15640;9.3;18.5
+E05011483;Shirley South;Croydon;31;0;0;0;1;31;10;4.57;10595;6.8;29.3
+E05011484;South Croydon;Croydon;28;0;0;1;0;27;18;3.94;18689;7.1;15.0
+E05011485;South Norwood;Croydon;25;0;1;2;0;25;14;2.13;16902;11.7;14.8
+E05011486;Thornton Heath;Croydon;24;0;0;1;0;24;12;1.73;18454;13.9;13.0
+E05011487;Waddon;Croydon;34;0;0;1;2;33;22;3.92;19310;8.7;17.6
+E05011488;West Thornton;Croydon;25;0;0;0;0;25;11;1.98;20185;12.6;12.4
+E05011489;Woodside;Croydon;13;0;0;0;4;11;5;2.15;17493;6.0;7.4
+E05013518;Central Greenford;Ealing;25;1;0;1;0;25;16;3.19;16239;7.8;15.4
+E05013519;Dormers Wells;Ealing;19;0;0;0;0;19;10;2.33;16748;8.1;11.3
+E05013520;Ealing Broadway;Ealing;29;1;1;1;0;29;22;1.75;14558;16.6;19.9
+E05013521;Ealing Common;Ealing;17;2;0;0;0;17;14;2.39;16223;7.1;10.5
+E05013522;East Acton;Ealing;34;0;1;0;0;34;18;1.76;16574;19.4;20.5
+E05013523;Greenford Broadway;Ealing;32;0;0;0;0;32;16;2.35;18664;13.6;17.1
+E05013524;Hanger Hill;Ealing;20;4;0;0;0;19;11;3.42;17341;5.8;11.5
+E05013525;Hanwell Broadway;Ealing;17;0;2;1;0;15;12;1.85;16325;9.2;10.4
+E05013526;Lady Margaret;Ealing;19;0;0;0;0;19;10;1.72;16497;11.1;11.5
+E05013527;North Acton;Ealing;51;2;1;1;0;51;16;4.26;20872;12.0;24.4
+E05013528;North Greenford;Ealing;18;0;0;1;0;17;9;3.28;16582;5.5;10.9
+E05013529;North Hanwell;Ealing;20;0;1;1;0;19;11;2.2;14905;9.1;13.4
+E05013530;Northfield;Ealing;14;3;0;0;0;14;8;1.7;14192;8.3;9.9
+E05013531;Northolt Mandeville;Ealing;29;1;0;0;0;29;13;2.82;18642;10.3;15.6
+E05013532;Northolt West End;Ealing;19;0;0;0;0;19;12;3.5;17666;5.4;10.8
+E05013533;Norwood Green;Ealing;21;0;1;1;0;21;16;3.68;17676;5.7;11.9
+E05013534;Perivale;Ealing;22;1;0;1;0;22;5;3.41;17079;6.5;12.9
+E05013535;Pitshanger;Ealing;22;0;1;3;0;22;11;2.21;15163;10.0;14.5
+E05013536;South Acton;Ealing;22;1;2;0;0;21;14;1.31;18070;16.8;12.2
+E05013537;Southall Broadway;Ealing;13;0;1;1;0;12;15;0.97;11541;13.4;11.3
+E05013538;Southall Green;Ealing;15;0;1;1;0;15;9;1.57;16673;9.6;9.0
+E05013539;Southall West;Ealing;3;0;1;1;0;2;6;0.83;7354;3.6;4.1
+E05013540;Southfield;Ealing;19;1;1;0;0;17;14;1.52;16372;12.5;11.6
+E05013541;Walpole;Ealing;18;0;0;0;0;18;13;1.55;15116;11.6;11.9
+E05013672;Arnos Grove;Enfield;18;1;0;0;0;18;14;1.77;8001;10.2;22.5
+E05013673;Bowes;Enfield;16;0;0;0;0;16;14;1.28;10658;12.5;15.0
+E05013674;Brimsdown;Enfield;21;0;0;1;0;21;7;4.61;16475;4.6;12.7
+E05013675;Bullsmoor;Enfield;13;0;1;1;0;13;11;1.81;11410;7.2;11.4
+E05013676;Bush Hill Park;Enfield;24;0;1;0;0;23;11;2.27;12528;10.6;19.2
+E05013677;Carterhatch;Enfield;22;0;0;0;0;22;12;1.81;12231;12.1;18.0
+E05013678;Cockfosters;Enfield;32;1;0;1;0;32;13;9.72;10910;3.3;29.3
+E05013679;Edmonton Green;Enfield;20;0;2;2;0;19;18;2.96;16502;6.8;12.1
+E05013680;Enfield Lock;Enfield;20;0;0;1;0;20;8;3.27;17847;6.1;11.2
+E05013681;Grange Park;Enfield;16;0;0;1;0;16;14;2.46;9299;6.5;17.2
+E05013682;Haselbury;Enfield;19;0;0;0;0;19;11;1.99;18057;9.5;10.5
+E05013683;Highfield;Enfield;11;0;0;0;0;11;9;1.66;9586;6.6;11.5
+E05013684;Jubilee;Enfield;13;0;0;0;0;13;10;4.02;16320;3.2;8.0
+E05013685;Lower Edmonton;Enfield;21;0;0;0;0;21;7;2.17;16415;9.7;12.8
+E05013686;New Southgate;Enfield;17;0;0;1;0;17;13;1.08;11886;15.7;14.3
+E05013687;Oakwood;Enfield;24;1;0;0;0;24;8;1.94;8569;12.4;28.0
+E05013688;Palmers Green;Enfield;14;0;0;1;0;14;11;1.47;10797;9.5;13.0
+E05013689;Ponders End;Enfield;30;0;1;2;0;29;15;3.41;14343;8.8;20.9
+E05013690;Ridgeway;Enfield;23;0;0;2;0;22;8;11.07;12912;2.1;17.8
+E05013691;Southbury;Enfield;24;0;1;0;0;24;12;2.11;15771;11.4;15.2
+E05013692;Southgate;Enfield;21;1;0;0;0;21;14;2.35;14512;8.9;14.5
+E05013693;Town;Enfield;29;0;1;1;0;29;16;2.09;13812;13.9;21.0
+E05013694;Upper Edmonton;Enfield;25;0;1;2;0;24;20;2.3;16497;10.9;15.2
+E05013695;Whitewebbs;Enfield;19;0;0;2;0;19;8;10.4;13862;1.8;13.7
+E05013696;Winchmore Hill;Enfield;10;0;0;1;0;10;9;2.13;10200;4.7;9.8
+E05014072;Abbey Wood;Greenwich;38;0;1;1;0;37;17;2.72;18335;14.0;20.7
+E05014073;Blackheath Westcombe;Greenwich;26;0;0;2;0;25;18;2.66;14986;9.8;17.3
+E05014074;Charlton Hornfair;Greenwich;13;0;0;0;0;13;12;1.36;12427;9.6;10.5
+E05014075;Charlton Village & Riverside;Greenwich;24;0;0;1;0;23;14;2.16;10646;11.1;22.5
+E05014076;East Greenwich;Greenwich;16;0;0;2;0;14;11;1.13;15014;14.2;10.7
+E05014077;Eltham Page;Greenwich;23;0;0;0;0;23;15;1.53;9988;15.0;23.0
+E05014078;Eltham Park & Progress;Greenwich;17;0;0;0;0;17;11;2.56;10878;6.6;15.6
+E05014079;Eltham Town & Avery Hill;Greenwich;41;0;0;1;0;40;19;5.24;16456;7.8;24.9
+E05014080;Greenwich Creekside;Greenwich;8;1;0;0;0;7;6;0.49;11352;16.4;7.0
+E05014081;Greenwich Park;Greenwich;22;3;0;1;0;21;17;2.03;11462;10.9;19.2
+E05014082;Greenwich Peninsula;Greenwich;17;1;0;1;1;15;18;2.27;14593;7.5;11.6
+E05014083;Kidbrooke Park;Greenwich;25;0;0;0;0;25;10;1.82;10270;13.7;24.3
+E05014084;Kidbrooke Village & Sutcliffe;Greenwich;22;0;0;0;0;22;9;1.29;8215;17.1;26.8
+E05014085;Middle Park & Horn Park;Greenwich;28;0;0;0;0;28;11;2.21;9482;12.7;29.5
+E05014086;Mottingham, Coldharbour & New Eltham;Greenwich;29;0;0;2;0;28;14;2.78;14675;10.4;19.8
+E05014087;Plumstead & Glyndon;Greenwich;20;0;0;1;0;20;19;1.79;23607;11.2;8.5
+E05014088;Plumstead Common;Greenwich;29;0;0;0;0;29;10;2.44;15540;11.9;18.7
+E05014089;Shooters Hill;Greenwich;20;0;0;0;0;20;11;2.52;11831;8.0;16.9
+E05014090;Thamesmead Moorings;Greenwich;13;0;0;0;0;13;13;2.23;11968;5.8;10.9
+E05014091;West Thamesmead;Greenwich;24;0;0;0;0;24;14;2.06;11219;11.7;21.4
+E05014092;Woolwich Arsenal;Greenwich;17;1;1;1;0;17;27;0.99;13442;17.2;12.6
+E05014093;Woolwich Common;Greenwich;32;0;0;0;0;32;17;2.06;13130;15.6;24.4
+E05014094;Woolwich Dockyard;Greenwich;14;0;0;1;0;14;13;0.98;11709;14.3;12.0
+E05009367;Brownswood;Hackney;11;0;0;0;0;11;15;0.49;9490;22.5;11.6
+E05009368;Cazenove;Hackney;13;0;1;1;0;13;15;0.74;15733;17.6;8.3
+E05009369;Clissold;Hackney;16;0;0;0;0;16;8;1.02;12416;15.6;12.9
+E05009370;Dalston;Hackney;17;0;2;0;0;17;16;0.53;9052;32.0;18.8
+E05009371;De Beauvoir;Hackney;16;0;0;0;0;16;14;0.59;9250;27.0;17.3
+E05009372;Hackney Central;Hackney;18;0;2;1;0;18;21;0.78;12863;23.2;14.0
+E05009373;Hackney Downs;Hackney;20;0;1;1;0;19;16;1.02;13036;19.6;15.3
+E05009374;Hackney Wick;Hackney;31;0;1;0;0;31;14;1.63;12907;19.0;24.0
+E05009375;Haggerston;Hackney;20;0;1;0;0;20;11;0.87;15061;23.0;13.3
+E05009376;Homerton;Hackney;25;0;1;0;0;24;21;0.8;14011;31.2;17.8
+E05009377;Hoxton East & Shoreditch;Hackney;25;0;0;0;0;25;23;1.02;12875;24.5;19.4
+E05009378;Hoxton West;Hackney;16;0;0;0;0;16;13;0.65;14571;24.5;11.0
+E05009379;King's Park;Hackney;17;0;0;0;0;17;9;1.9;12848;8.9;13.2
+E05009380;Lea Bridge;Hackney;18;0;1;1;0;18;17;1.06;14178;17.0;12.7
+E05009381;London Fields;Hackney;20;0;2;1;0;18;20;1.02;13332;19.6;15.0
+E05009382;Shacklewell;Hackney;10;0;0;0;0;10;7;0.44;9128;22.8;11.0
+E05009383;Springfield;Hackney;15;0;1;1;0;15;16;1.21;16355;12.4;9.2
+E05009384;Stamford Hill West;Hackney;9;0;0;0;0;9;11;0.68;10628;13.2;8.5
+E05009385;Stoke Newington;Hackney;19;0;0;0;0;19;10;0.95;13238;19.9;14.4
+E05009386;Victoria;Hackney;17;0;0;0;0;17;13;0.76;12402;22.3;13.7
+E05009387;Woodberry Down;Hackney;14;1;1;1;0;14;14;0.87;12867;16.1;10.9
+E05013733;Addison;Hammersmith and Fulham;5;1;0;0;0;5;12;0.38;7852;13.3;6.4
+E05013734;Avonmore;Hammersmith and Fulham;6;0;0;0;0;6;7;0.48;7793;12.5;7.7
+E05013735;Brook Green;Hammersmith and Fulham;8;2;1;1;0;6;14;0.69;8753;11.5;9.1
+E05013736;College Park & Old Oak;Hammersmith and Fulham;29;3;0;0;0;28;18;3.42;11955;8.5;24.3
+E05013737;Coningham;Hammersmith and Fulham;14;0;0;0;0;14;12;0.58;10707;24.2;13.1
+E05013738;Fulham Reach;Hammersmith and Fulham;8;0;0;0;0;8;12;0.79;12406;10.1;6.4
+E05013739;Fulham Town;Hammersmith and Fulham;8;1;0;0;0;7;11;0.46;7506;17.5;10.7
+E05013740;Grove;Hammersmith and Fulham;9;2;0;0;0;8;13;0.51;7876;17.8;11.4
+E05013741;Hammersmith Broadway;Hammersmith and Fulham;10;2;0;0;0;8;21;0.69;8137;14.4;12.3
+E05013742;Lillie;Hammersmith and Fulham;6;1;1;1;0;5;11;0.43;7130;14.1;8.4
+E05013743;Munster;Hammersmith and Fulham;13;0;0;0;0;13;12;0.76;12146;17.1;10.7
+E05013744;Palace & Hurlingham;Hammersmith and Fulham;17;1;0;0;0;17;20;1.56;11236;10.9;15.1
+E05013745;Parsons Green & Sandford;Hammersmith and Fulham;13;0;0;0;0;13;11;0.74;7659;17.4;17.0
+E05013746;Ravenscourt;Hammersmith and Fulham;11;1;0;0;0;11;11;0.79;7344;14.0;15.0
+E05013747;Sands End;Hammersmith and Fulham;15;0;1;1;0;14;8;0.67;12542;22.3;12.0
+E05013748;Shepherd's Bush Green;Hammersmith and Fulham;12;2;1;1;0;10;23;0.59;5713;20.2;21.0
+E05013749;Walham Green;Hammersmith and Fulham;7;1;0;0;0;7;10;0.47;7829;14.8;8.9
+E05013750;Wendell Park;Hammersmith and Fulham;8;0;0;0;0;8;8;0.57;7360;14.0;10.9
+E05013751;West Kensington;Hammersmith and Fulham;8;2;0;0;0;7;10;0.55;9496;14.5;8.4
+E05013752;White City;Hammersmith and Fulham;14;2;0;0;0;13;12;0.59;10759;23.8;13.0
+E05013753;Wormholt;Hammersmith and Fulham;13;0;0;0;0;13;11;0.65;8017;20.1;16.2
+E05013585;Alexandra Park;Haringey;16;0;0;0;0;16;5;2.42;8581;6.6;18.6
+E05013586;Bounds Green;Haringey;10;1;0;2;0;9;10;1.11;9676;9.0;10.3
+E05013587;Bruce Castle;Haringey;22;0;1;1;0;22;18;1.43;13285;15.3;16.6
+E05013588;Crouch End;Haringey;20;0;0;0;0;20;7;1.57;12865;12.8;15.5
+E05013589;Fortis Green;Haringey;12;0;0;0;0;12;12;1.93;12103;6.2;9.9
+E05013590;Harringay;Haringey;22;1;0;1;0;21;22;1.59;14921;13.8;14.7
+E05013591;Hermitage & Gardens;Haringey;11;0;1;0;0;11;9;0.85;8475;12.9;13.0
+E05013592;Highgate;Haringey;32;1;0;0;0;32;14;2.79;12604;11.5;25.4
+E05013593;Hornsey;Haringey;14;0;0;1;0;14;9;1.37;14474;10.2;9.7
+E05013594;Muswell Hill;Haringey;15;0;0;0;0;15;11;1.27;8769;11.8;17.1
+E05013595;Noel Park;Haringey;20;0;0;0;0;20;23;1.2;14790;16.7;13.5
+E05013596;Northumberland Park;Haringey;18;0;0;1;0;18;10;2.12;14807;8.5;12.2
+E05013598;Seven Sisters;Haringey;16;1;1;1;0;16;15;0.68;9106;23.6;17.6
+E05013599;South Tottenham;Haringey;21;1;1;0;0;20;16;1.28;16977;16.3;12.4
+E05013597;St Ann's;Haringey;12;0;0;0;0;12;6;0.67;10151;18.0;11.8
+E05013600;Stroud Green;Haringey;14;0;0;1;0;14;6;1.0;10491;13.9;13.3
+E05013601;Tottenham Central;Haringey;19;0;1;1;0;19;17;1.01;14882;18.8;12.8
+E05013602;Tottenham Hale;Haringey;17;1;0;1;0;17;18;1.03;15231;16.6;11.2
+E05013603;West Green;Haringey;26;1;0;0;0;26;21;1.51;15019;17.3;17.3
+E05013604;White Hart Lane;Haringey;21;0;0;0;0;21;9;1.3;13913;16.2;15.1
+E05013605;Woodside;Haringey;18;1;0;0;0;18;15;1.49;15098;12.1;11.9
+E05013542;Belmont;Harrow;15;0;0;0;0;15;5;1.84;9033;8.1;16.6
+E05013543;Canons;Harrow;15;2;0;0;0;15;7;1.99;9773;7.5;15.3
+E05013544;Centenary;Harrow;20;0;0;0;0;20;11;1.99;15498;10.1;12.9
+E05013545;Edgware;Harrow;18;0;0;0;0;18;16;1.69;16769;10.6;10.7
+E05013546;Greenhill;Harrow;16;1;0;1;0;15;22;1.15;13056;13.9;12.3
+E05013548;Harrow Weald;Harrow;25;0;0;0;0;25;8;4.88;14721;5.1;17.0
+E05013547;Harrow on the Hill;Harrow;19;2;0;1;0;17;18;3.41;11096;5.6;17.1
+E05013549;Hatch End;Harrow;3;0;1;0;0;2;4;2.88;9923;1.0;3.0
+E05013550;Headstone;Harrow;17;0;1;0;0;17;7;3.16;15685;5.4;10.8
+E05013551;Kenton East;Harrow;19;0;0;0;0;19;15;1.66;14229;11.4;13.4
+E05013552;Kenton West;Harrow;10;0;0;0;0;10;8;1.54;10103;6.5;9.9
+E05013553;Marlborough;Harrow;11;1;1;1;0;10;14;1.28;13962;8.6;7.9
+E05013554;North Harrow;Harrow;14;2;0;0;0;13;8;1.42;9180;9.9;15.3
+E05013555;Pinner;Harrow;14;1;0;0;0;14;4;4.22;13303;3.3;10.5
+E05013556;Pinner South;Harrow;15;2;0;0;0;15;8;3.04;15836;4.9;9.5
+E05013557;Rayners Lane;Harrow;6;1;0;0;0;6;5;1.13;9431;5.3;6.4
+E05013558;Roxbourne;Harrow;7;0;0;0;0;7;6;1.08;10016;6.5;7.0
+E05013559;Roxeth;Harrow;10;1;0;0;0;10;14;1.89;16698;5.3;6.0
+E05013560;Stanmore;Harrow;23;1;0;0;0;23;7;7.26;13823;3.2;16.6
+E05013561;Wealdstone North;Harrow;2;0;0;0;0;2;8;0.95;10803;2.1;1.9
+E05013562;Wealdstone South;Harrow;9;1;1;1;0;9;13;0.83;8966;10.9;10.0
+E05013563;West Harrow;Harrow;7;0;0;0;0;7;7;1.19;10708;5.9;6.5
+E05013967;Beam Park;Havering;13;0;0;0;0;13;8;2.04;8250;6.4;15.8
+E05013968;Cranham;Havering;17;1;1;1;0;17;6;5.28;13585;3.2;12.5
+E05013969;Elm Park;Havering;21;1;0;0;0;21;7;4.11;17600;5.1;11.9
+E05013970;Emerson Park;Havering;19;0;1;0;0;19;9;3.53;9730;5.4;19.5
+E05013971;Gooshays;Havering;40;0;0;0;0;40;13;7.78;18573;5.1;21.5
+E05013972;Hacton;Havering;9;1;0;0;0;9;5;1.82;9373;4.9;9.6
+E05013973;Harold Wood;Havering;30;0;1;0;0;30;10;9.09;14689;3.3;20.4
+E05013974;Havering-atte-Bower;Havering;35;0;0;0;0;35;9;10.87;17446;3.2;20.1
+E05013975;Heaton;Havering;33;0;0;0;0;33;13;3.24;18218;10.2;18.1
+E05013976;Hylands & Harrow Lodge;Havering;14;0;0;0;0;14;8;2.96;14228;4.7;9.8
+E05013977;Marshalls & Rise Park;Havering;23;0;0;0;0;23;18;3.96;13552;5.8;17.0
+E05013978;Mawneys;Havering;24;0;0;0;0;24;12;3.01;15479;8.0;15.5
+E05013979;Rainham & Wennington;Havering;28;0;0;1;0;28;8;16.64;14302;1.7;19.6
+E05013980;Rush Green & Crowlands;Havering;24;0;0;0;0;24;17;3.77;17722;6.4;13.5
+E05013984;South Hornchurch;Havering;18;0;0;0;0;18;6;2.96;11925;6.1;15.1
+E05013985;Squirrels Heath;Havering;27;0;1;1;0;27;16;3.0;16288;9.0;16.6
+E05013981;St Alban's;Havering;9;0;1;1;0;9;31;1.09;9560;8.3;9.4
+E05013982;St Andrew's;Havering;17;2;1;0;0;17;12;2.87;15222;5.9;11.2
+E05013983;St Edward's;Havering;18;0;1;1;0;17;30;1.81;11438;9.9;15.7
+E05013986;Upminster;Havering;26;0;1;1;0;26;7;22.52;13607;1.2;19.1
+E05013564;Belmore;Hillingdon;17;0;0;0;0;17;16;2.25;18749;7.5;9.1
+E05013565;Charville;Hillingdon;20;0;0;0;0;20;11;2.68;12606;7.5;15.9
+E05013566;Colham & Cowley;Hillingdon;38;0;0;0;0;38;16;4.6;20022;8.3;19.0
+E05013567;Eastcote;Hillingdon;23;1;0;0;0;23;6;3.61;17080;6.4;13.5
+E05013568;Harefield Village;Hillingdon;16;0;0;0;0;16;2;8.71;5606;1.8;28.5
+E05013569;Hayes Town;Hillingdon;32;0;1;1;0;32;16;3.83;18397;8.4;17.4
+E05013570;Heathrow Villages;Hillingdon;56;4;3;2;0;55;25;23.54;17537;2.4;31.9
+E05013571;Hillingdon East;Hillingdon;22;1;0;0;0;22;11;4.58;16188;4.8;13.6
+E05013572;Hillingdon West;Hillingdon;13;0;0;0;0;13;13;2.01;10951;6.5;11.9
+E05013573;Ickenham & South Harefield;Hillingdon;23;2;0;1;0;23;12;13.22;15627;1.7;14.7
+E05013574;Northwood;Hillingdon;21;1;0;0;0;21;4;6.44;11094;3.3;18.9
+E05013575;Northwood Hills;Hillingdon;19;1;0;0;0;19;4;2.86;11911;6.6;16.0
+E05013576;Pinkwell;Hillingdon;25;0;0;0;0;25;12;3.22;19427;7.8;12.9
+E05013577;Ruislip;Hillingdon;33;2;0;1;0;33;14;8.67;15630;3.8;21.1
+E05013578;Ruislip Manor;Hillingdon;9;1;0;0;0;9;7;1.77;11320;5.1;8.0
+E05013579;South Ruislip;Hillingdon;19;2;0;1;0;19;7;6.74;17280;2.8;11.0
+E05013580;Uxbridge;Hillingdon;25;1;0;0;0;25;16;4.23;19264;5.9;13.0
+E05013581;West Drayton;Hillingdon;21;0;0;0;0;21;6;3.47;19545;6.1;10.7
+E05013582;Wood End;Hillingdon;40;0;0;0;0;40;18;3.56;20651;11.2;19.4
+E05013583;Yeading;Hillingdon;16;0;0;0;0;16;7;2.5;14050;6.4;11.4
+E05013584;Yiewsley;Hillingdon;17;0;1;1;0;17;9;3.24;13736;5.2;12.4
+E05013606;Bedfont;Hounslow;28;0;0;0;0;28;9;5.44;16165;5.2;17.3
+E05013607;Brentford East;Hounslow;10;0;0;1;0;10;8;0.85;8796;11.8;11.4
+E05013608;Brentford West;Hounslow;18;1;0;1;0;18;11;1.43;7579;12.6;23.7
+E05013609;Chiswick Gunnersbury;Hounslow;23;1;1;0;0;23;11;2.73;12475;8.4;18.4
+E05013610;Chiswick Homefields;Hounslow;20;2;0;1;0;20;13;2.96;13330;6.8;15.0
+E05013611;Chiswick Riverside;Hounslow;7;0;0;0;0;7;8;1.1;11184;6.4;6.3
+E05013612;Cranford;Hounslow;13;0;0;0;0;13;13;3.14;16677;4.1;7.8
+E05013613;Feltham North;Hounslow;28;0;0;1;0;28;9;2.43;15518;11.5;18.0
+E05013614;Feltham West;Hounslow;12;0;0;0;0;12;5;3.16;16781;3.8;7.2
+E05013615;Hanworth Park;Hounslow;19;0;0;0;0;19;7;3.03;11101;6.3;17.1
+E05013616;Hanworth Village;Hounslow;33;0;0;0;0;33;7;3.85;16559;8.6;19.9
+E05013617;Heston Central;Hounslow;20;1;0;0;0;20;10;1.68;15486;11.9;12.9
+E05013618;Heston East;Hounslow;13;0;0;0;0;13;6;1.8;11702;7.2;11.1
+E05013619;Heston West;Hounslow;26;0;0;0;0;26;11;3.69;15984;7.0;16.3
+E05013620;Hounslow Central;Hounslow;19;1;0;1;0;19;23;0.84;11689;22.6;16.3
+E05013621;Hounslow East;Hounslow;14;1;0;0;0;14;22;0.87;9270;16.1;15.1
+E05013622;Hounslow Heath;Hounslow;17;0;0;0;0;17;20;2.79;16427;6.1;10.3
+E05013623;Hounslow South;Hounslow;14;0;0;1;0;13;8;2.03;13759;6.9;10.2
+E05013624;Hounslow West;Hounslow;25;0;0;0;0;25;17;1.6;16723;15.7;14.9
+E05013625;Isleworth;Hounslow;29;0;0;1;0;28;8;2.0;13664;14.5;21.2
+E05013626;Osterley & Spring Grove;Hounslow;25;1;0;2;0;24;12;6.29;14856;4.0;16.8
+E05013627;Syon & Brentford Lock;Hounslow;25;0;0;1;0;25;13;2.24;13761;11.2;18.2
+E05013697;Arsenal;Islington;10;1;0;1;0;8;23;0.81;13164;12.4;7.6
+E05013698;Barnsbury;Islington;18;0;0;0;0;18;14;0.89;11488;20.1;15.7
+E05013699;Bunhill;Islington;22;1;0;1;0;22;17;0.84;12142;26.2;18.1
+E05013700;Caledonian;Islington;17;0;1;0;0;17;15;0.88;12663;19.3;13.4
+E05013701;Canonbury;Islington;18;0;0;1;0;18;20;0.87;12327;20.6;14.6
+E05013702;Clerkenwell;Islington;29;1;1;1;0;29;32;0.93;11713;31.1;24.8
+E05013703;Finsbury Park;Islington;17;1;0;1;0;17;30;0.84;15624;20.2;10.9
+E05013704;Highbury;Islington;16;1;0;0;0;16;15;1.08;13520;14.8;11.8
+E05013705;Hillrise;Islington;18;0;1;0;0;18;12;1.02;14688;17.6;12.3
+E05013706;Holloway;Islington;21;1;0;0;0;21;22;0.79;14602;26.8;14.4
+E05013707;Junction;Islington;25;2;1;0;0;25;18;1.06;13567;23.7;18.4
+E05013708;Laycock;Islington;21;2;2;1;0;21;21;0.87;12448;24.1;16.9
+E05013709;Mildmay;Islington;26;0;1;0;0;26;19;0.9;14408;28.9;18.0
+E05013710;St Mary's & St James';Islington;13;0;0;1;0;13;20;0.75;12132;17.3;10.7
+E05013711;St Peter's & Canalside;Islington;12;1;0;0;0;12;22;0.65;13452;18.5;8.9
+E05013712;Tollington;Islington;13;0;1;0;0;13;21;0.82;14060;15.9;9.2
+E05013713;Tufnell Park;Islington;18;1;0;0;0;18;22;0.85;12553;21.2;14.3
+E05009388;Abingdon;Kensington and Chelsea;16;0;0;0;0;16;14;0.6;8313;26.5;19.2
+E05009389;Brompton & Hans Town;Kensington and Chelsea;15;2;0;0;0;15;20;1.07;7977;14.1;18.8
+E05009390;Campden;Kensington and Chelsea;15;2;0;0;0;15;20;1.02;8889;14.7;16.9
+E05009391;Chelsea Riverside;Kensington and Chelsea;9;0;0;0;0;9;13;0.54;7960;16.8;11.3
+E05009392;Colville;Kensington and Chelsea;9;0;0;0;0;9;6;0.49;8170;18.3;11.0
+E05009393;Courtfield;Kensington and Chelsea;14;1;0;0;0;14;14;0.62;9018;22.6;15.5
+E05009394;Dalgarno;Kensington and Chelsea;15;0;0;0;0;15;11;0.89;7311;16.9;20.5
+E05009395;Earl's Court;Kensington and Chelsea;9;1;0;0;0;8;10;0.48;9186;18.8;9.8
+E05009396;Golborne;Kensington and Chelsea;12;1;0;0;0;12;13;0.56;8773;21.5;13.7
+E05009397;Holland;Kensington and Chelsea;13;1;0;0;0;13;16;1.0;9351;13.0;13.9
+E05009398;Norland;Kensington and Chelsea;7;1;0;0;0;7;10;0.51;5468;13.8;12.8
+E05009399;Notting Dale;Kensington and Chelsea;4;2;0;0;0;4;10;0.56;8844;7.1;4.5
+E05009400;Pembridge;Kensington and Chelsea;12;1;0;0;0;12;17;0.39;5335;31.1;22.5
+E05009401;Queen's Gate;Kensington and Chelsea;13;1;0;0;0;13;17;0.57;8063;22.6;16.1
+E05009402;Redcliffe;Kensington and Chelsea;14;1;1;1;0;14;13;0.72;9248;19.4;15.1
+E05009403;Royal Hospital;Kensington and Chelsea;18;1;0;0;0;18;18;0.92;8610;19.6;20.9
+E05009404;St. Helen's;Kensington and Chelsea;8;0;0;0;0;8;8;0.48;6326;16.5;12.6
+E05009405;Stanley;Kensington and Chelsea;19;0;0;0;0;19;14;0.73;8892;26.2;21.4
+E05013928;Alexandra;Kingston upon Thames;13;0;0;0;0;13;9;1.29;6480;10.1;20.1
+E05013929;Berrylands;Kingston upon Thames;10;0;0;1;0;9;3;1.23;6128;8.2;16.3
+E05013930;Canbury Gardens;Kingston upon Thames;6;0;0;0;0;6;3;0.77;8358;7.8;7.2
+E05013931;Chessington South & Malden Rushett;Kingston upon Thames;24;0;0;1;0;24;7;7.46;9553;3.2;25.1
+E05013932;Coombe Hill;Kingston upon Thames;27;0;0;0;0;27;9;4.19;7773;6.4;34.7
+E05013933;Coombe Vale;Kingston upon Thames;14;0;0;1;0;14;7;1.68;10245;8.3;13.7
+E05013934;Green Lane & St James;Kingston upon Thames;11;0;0;0;0;11;9;1.33;6968;8.3;15.8
+E05013935;Hook & Chessington North;Kingston upon Thames;12;0;0;1;0;12;8;2.04;11233;5.9;10.7
+E05013936;King George's & Sunray;Kingston upon Thames;11;0;0;1;0;11;10;2.36;5860;4.7;18.8
+E05013937;Kingston Gate;Kingston upon Thames;13;0;0;1;0;13;10;1.08;11189;12.0;11.6
+E05013938;Kingston Town;Kingston upon Thames;26;0;0;1;0;26;26;1.49;11354;17.4;22.9
+E05013939;Motspur Park & Old Malden East;Kingston upon Thames;9;0;0;1;0;9;12;1.54;7069;5.8;12.7
+E05013940;New Malden Village;Kingston upon Thames;16;0;0;1;0;16;11;1.68;9656;9.5;16.6
+E05013941;Norbiton;Kingston upon Thames;16;0;0;1;0;15;12;1.35;11690;11.9;13.7
+E05013942;Old Malden;Kingston upon Thames;9;0;0;1;0;9;10;1.72;6748;5.2;13.3
+E05013943;St Mark's & Seething Wells;Kingston upon Thames;15;0;0;2;0;14;13;1.83;12353;8.2;12.1
+E05013944;Surbiton Hill;Kingston upon Thames;17;0;0;1;0;16;13;1.67;11117;10.2;15.3
+E05013945;Tolworth;Kingston upon Thames;11;0;0;0;0;11;13;1.42;11986;7.8;9.2
+E05013946;Tudor;Kingston upon Thames;15;0;0;0;0;15;5;1.15;7001;13.0;21.4
+E05014095;Brixton Acre Lane;Lambeth;12;0;0;0;0;12;26;1.06;14669;11.3;8.2
+E05014096;Brixton North;Lambeth;13;0;0;0;0;13;23;0.91;16352;14.3;8.0
+E05014097;Brixton Rush Common;Lambeth;13;0;0;0;0;13;19;0.98;14432;13.2;9.0
+E05014098;Brixton Windrush;Lambeth;15;1;0;1;0;15;27;0.62;9316;24.2;16.1
+E05014099;Clapham Common & Abbeville;Lambeth;13;1;0;0;0;13;13;1.08;9882;12.1;13.2
+E05014100;Clapham East;Lambeth;14;2;0;0;0;14;15;0.63;9688;22.3;14.5
+E05014101;Clapham Park;Lambeth;15;0;0;0;0;15;17;0.94;11945;16.0;12.6
+E05014102;Clapham Town;Lambeth;23;2;2;0;0;21;21;1.24;15788;18.5;14.6
+E05014103;Gipsy Hill;Lambeth;16;0;0;1;0;16;10;1.05;9913;15.3;16.1
+E05014104;Herne Hill & Loughborough Junction;Lambeth;30;0;0;2;0;30;21;2.07;16003;14.5;18.7
+E05014105;Kennington;Lambeth;17;1;0;0;0;17;19;1.02;14064;16.7;12.1
+E05014106;Knight's Hill;Lambeth;31;0;0;1;0;31;15;1.66;16539;18.7;18.7
+E05014107;Myatt's Fields;Lambeth;12;0;0;0;0;12;13;0.82;10496;14.7;11.4
+E05014108;Oval;Lambeth;13;1;0;0;0;13;24;0.79;13290;16.4;9.8
+E05014109;St Martin's;Lambeth;17;0;0;1;0;17;15;0.86;10630;19.7;16.0
+E05014110;Stockwell East;Lambeth;13;1;0;0;0;13;21;0.63;10383;20.7;12.5
+E05014111;Stockwell West & Larkhall;Lambeth;15;1;1;0;0;15;17;0.97;15900;15.4;9.4
+E05014112;Streatham Common & Vale;Lambeth;17;0;0;1;0;17;14;1.94;17662;8.7;9.6
+E05014113;Streatham Hill East;Lambeth;14;0;0;0;0;14;16;0.84;9544;16.7;14.7
+E05014114;Streatham Hill West & Thornton;Lambeth;16;0;0;1;0;16;19;0.92;10279;17.5;15.6
+E05014115;Streatham St Leonard's;Lambeth;20;0;0;3;0;20;21;1.46;15841;13.7;12.6
+E05014116;Streatham Wells;Lambeth;21;0;0;0;0;21;18;0.95;9802;22.0;21.4
+E05014117;Vauxhall;Lambeth;16;2;0;1;0;14;18;0.69;11182;23.4;14.3
+E05014118;Waterloo & South Bank;Lambeth;26;2;0;2;0;25;39;1.19;9941;21.9;26.2
+E05014119;West Dulwich;Lambeth;22;0;0;0;0;22;15;1.49;10757;14.8;20.5
+E05013714;Bellingham;Lewisham;21;0;0;3;0;20;10;2.44;11268;8.6;18.6
+E05013715;Blackheath;Lewisham;33;0;0;0;0;33;22;2.44;16544;13.5;19.9
+E05013716;Brockley;Lewisham;25;1;1;2;0;24;23;1.69;16932;14.8;14.8
+E05013717;Catford South;Lewisham;23;0;0;1;0;22;18;2.37;17651;9.7;13.0
+E05013718;Crofton Park;Lewisham;23;0;1;2;0;23;12;1.73;15344;13.3;15.0
+E05013719;Deptford;Lewisham;20;0;1;2;0;18;24;1.29;17409;15.5;11.5
+E05013720;Downham;Lewisham;28;0;0;0;0;28;11;2.69;18491;10.4;15.1
+E05013721;Evelyn;Lewisham;14;0;0;0;0;14;6;1.15;14379;12.2;9.7
+E05013722;Forest Hill;Lewisham;33;0;1;1;0;32;11;1.83;15238;18.0;21.7
+E05013723;Grove Park;Lewisham;32;0;0;1;0;32;15;2.42;15911;13.2;20.1
+E05013724;Hither Green;Lewisham;28;0;0;0;0;28;8;2.15;20445;13.0;13.7
+E05013725;Ladywell;Lewisham;36;0;0;1;0;36;23;2.05;15402;17.6;23.4
+E05013726;Lee Green;Lewisham;21;0;0;2;0;21;12;1.81;14510;11.6;14.5
+E05013727;Lewisham Central;Lewisham;12;2;0;1;0;12;31;0.66;9519;18.1;12.6
+E05013728;New Cross Gate;Lewisham;6;0;1;1;0;6;21;1.09;10692;5.5;5.6
+E05013729;Perry Vale;Lewisham;23;0;0;0;0;23;8;1.98;18741;11.6;12.3
+E05013730;Rushey Green;Lewisham;31;0;0;2;0;30;21;2.0;19214;15.5;16.1
+E05013731;Sydenham;Lewisham;32;0;1;1;0;31;14;1.84;17098;17.3;18.7
+E05013732;Telegraph Hill;Lewisham;21;0;1;1;0;20;23;1.54;16249;13.6;12.9
+E05013810;Abbey;Merton;12;1;0;0;2;12;11;1.36;10873;8.8;11.0
+E05013811;Cannon Hill;Merton;14;0;0;1;0;14;9;2.25;9969;6.2;14.0
+E05013812;Colliers Wood;Merton;8;1;0;0;0;8;15;1.12;12018;7.2;6.7
+E05013813;Cricket Green;Merton;22;0;0;1;4;20;16;2.92;12138;7.5;18.1
+E05013814;Figge's Marsh;Merton;15;0;0;1;0;15;17;1.07;11843;14.0;12.7
+E05013815;Graveney;Merton;6;0;0;1;0;6;10;0.99;12236;6.0;4.9
+E05013816;Hillside;Merton;12;1;0;1;0;12;13;1.12;7937;10.7;15.1
+E05013817;Lavender Fields;Merton;10;0;0;0;0;10;9;1.21;11442;8.3;8.7
+E05013818;Longthornton;Merton;17;0;0;0;0;17;7;1.52;12165;11.2;14.0
+E05013819;Lower Morden;Merton;21;0;0;1;0;20;7;2.47;11453;8.5;18.3
+E05013820;Merton Park;Merton;19;1;0;2;2;15;19;1.71;8211;11.1;23.1
+E05013821;Pollards Hill;Merton;23;0;0;0;0;23;8;2.13;11957;10.8;19.2
+E05013822;Ravensbury;Merton;20;0;0;0;1;20;10;1.6;9671;12.5;20.7
+E05013823;Raynes Park;Merton;24;0;0;1;0;24;11;1.87;12564;12.9;19.1
+E05013824;St Helier;Merton;21;0;0;2;0;21;15;1.41;11401;14.9;18.4
+E05013825;Village;Merton;21;0;0;0;0;21;4;6.66;11787;3.2;17.8
+E05013826;Wandle;Merton;7;0;0;1;0;7;9;0.81;6634;8.6;10.6
+E05013827;West Barnes;Merton;18;0;0;1;0;18;8;1.95;10772;9.2;16.7
+E05013828;Wimbledon Park;Merton;11;1;0;0;0;10;4;2.01;10747;5.5;10.2
+E05013829;Wimbledon Town & Dundonald;Merton;15;0;0;2;2;14;15;1.45;13073;10.3;11.5
+E05013904;Beckton;Newham;39;4;0;0;0;39;14;5.32;17188;7.3;22.7
+E05013905;Boleyn;Newham;11;0;0;0;0;11;8;0.76;16887;14.4;6.5
+E05013906;Canning Town North;Newham;21;2;0;1;0;21;17;1.86;10930;11.3;19.2
+E05013907;Canning Town South;Newham;11;1;0;0;0;11;14;0.66;9019;16.6;12.2
+E05013908;Custom House;Newham;18;1;0;0;0;17;13;1.56;18513;11.5;9.7
+E05013909;East Ham;Newham;14;1;0;0;0;13;14;0.98;16400;14.3;8.5
+E05013910;East Ham South;Newham;24;0;0;0;0;24;9;1.84;18924;13.0;12.7
+E05013911;Forest Gate North;Newham;8;0;2;0;0;8;6;0.81;11255;9.9;7.1
+E05013912;Forest Gate South;Newham;16;0;1;0;0;16;11;1.23;18653;13.0;8.6
+E05013913;Green Street East;Newham;17;0;0;0;0;17;11;0.77;17800;22.1;9.6
+E05013914;Green Street West;Newham;18;1;0;0;0;18;14;0.81;16573;22.1;10.9
+E05013915;Little Ilford;Newham;12;0;0;0;0;12;7;1.97;17659;6.1;6.8
+E05013916;Manor Park;Newham;14;0;2;0;0;14;12;1.34;16271;10.5;8.6
+E05013917;Maryland;Newham;11;0;1;0;0;11;9;0.94;12870;11.8;8.5
+E05013918;Plaistow North;Newham;24;1;0;0;0;24;17;0.99;18872;24.2;12.7
+E05013919;Plaistow South;Newham;20;0;0;0;0;20;15;1.16;13715;17.2;14.6
+E05013920;Plaistow West & Canning Town East;Newham;25;1;0;0;0;25;14;1.23;18168;20.3;13.8
+E05013921;Plashet;Newham;14;1;0;0;0;14;10;0.7;12120;20.1;11.6
+E05013922;Royal Albert;Newham;22;5;0;0;0;18;5;2.65;10510;8.3;20.9
+E05013923;Royal Victoria;Newham;14;5;1;0;1;10;15;2.08;18055;6.7;7.8
+E05013924;Stratford;Newham;22;4;1;1;0;18;27;1.94;17916;11.3;12.3
+E05013925;Stratford Olympic Park;Newham;14;1;0;1;0;14;10;1.82;14903;7.7;9.4
+E05013926;Wall End;Newham;10;0;0;0;0;10;6;1.42;17220;7.0;5.8
+E05013927;West Ham;Newham;17;2;0;1;0;15;13;1.34;16121;12.7;10.5
+E05011234;Aldborough;Redbridge;33;2;0;0;0;33;16;8.48;15726;3.9;21.0
+E05011235;Barkingside;Redbridge;20;1;0;0;0;20;15;1.64;16411;12.2;12.2
+E05011236;Bridge;Redbridge;19;1;0;0;0;19;5;3.44;13028;5.5;14.6
+E05011237;Chadwell;Redbridge;12;0;1;0;0;12;10;1.56;16849;7.7;7.1
+E05011238;Churchfields;Redbridge;20;0;0;0;0;20;11;2.02;15378;9.9;13.0
+E05011239;Clayhall;Redbridge;20;1;0;0;0;20;10;2.54;14577;7.9;13.7
+E05011240;Clementswood;Redbridge;9;0;0;0;0;9;9;0.9;14431;10.0;6.2
+E05011241;Cranbrook;Redbridge;14;0;0;0;0;14;17;1.49;13747;9.4;10.2
+E05011242;Fairlop;Redbridge;28;2;0;0;0;28;11;2.87;15420;9.8;18.2
+E05011243;Fullwell;Redbridge;27;0;0;0;0;27;14;2.77;15687;9.8;17.2
+E05011244;Goodmayes;Redbridge;21;0;3;1;0;20;9;1.81;16685;11.6;12.6
+E05011245;Hainault;Redbridge;32;0;0;0;0;32;5;5.67;16730;5.6;19.1
+E05011246;Ilford Town;Redbridge;24;0;1;1;0;24;26;1.05;13276;22.8;18.1
+E05011247;Loxford;Redbridge;14;0;0;0;0;14;15;1.07;16584;13.1;8.4
+E05011248;Mayfield;Redbridge;20;0;0;0;0;20;9;1.85;16938;10.8;11.8
+E05011249;Monkhams;Redbridge;10;1;0;0;0;9;8;2.8;9552;3.6;10.5
+E05011250;Newbury;Redbridge;16;0;0;0;0;16;6;1.74;14731;9.2;10.9
+E05011251;Seven Kings;Redbridge;19;0;1;1;0;19;12;1.82;16221;10.4;11.7
+E05011252;South Woodford;Redbridge;16;1;0;0;0;16;11;2.03;12949;7.9;12.4
+E05011253;Valentines;Redbridge;15;0;1;1;0;15;19;1.8;16336;8.3;9.2
+E05011254;Wanstead Park;Redbridge;16;1;0;0;0;16;8;4.74;8038;3.4;19.9
+E05011255;Wanstead Village;Redbridge;24;1;0;0;0;24;10;2.3;12535;10.4;19.1
+E05013774;Barnes;Richmond upon Thames;19;0;0;0;0;19;7;2.72;10305;7.0;18.4
+E05013775;East Sheen;Richmond upon Thames;9;0;0;1;0;9;6;5.98;10585;1.5;8.5
+E05013776;Fulwell & Hampton Hill;Richmond upon Thames;21;0;0;1;0;21;13;2.81;10918;7.5;19.2
+E05013777;Ham, Petersham & Richmond Riverside;Richmond upon Thames;18;0;0;0;0;18;4;9.25;10821;1.9;16.6
+E05013778;Hampton;Richmond upon Thames;26;0;0;1;0;26;7;6.8;10335;3.8;25.2
+E05013779;Hampton North;Richmond upon Thames;24;0;0;0;0;24;4;2.0;10054;12.0;23.9
+E05013780;Hampton Wick & South Teddington;Richmond upon Thames;12;0;0;1;0;12;8;2.76;10548;4.4;11.4
+E05013781;Heathfield;Richmond upon Thames;13;0;0;0;0;13;4;1.83;10856;7.1;12.0
+E05013782;Kew;Richmond upon Thames;21;1;1;0;0;21;10;3.28;12099;6.4;17.4
+E05013783;Mortlake & Barnes Common;Richmond upon Thames;21;0;0;3;0;20;16;1.82;12054;11.5;17.4
+E05013784;North Richmond;Richmond upon Thames;23;0;0;1;0;22;17;2.65;10769;8.7;21.4
+E05013786;South Richmond;Richmond upon Thames;20;1;1;1;0;20;19;2.51;10839;8.0;18.5
+E05013787;South Twickenham;Richmond upon Thames;17;0;0;1;0;16;13;1.72;10399;9.9;16.3
+E05013785;St Margarets & North Twickenham;Richmond upon Thames;18;0;0;1;0;18;9;1.9;12112;9.5;14.9
+E05013788;Teddington;Richmond upon Thames;19;0;0;1;0;18;9;4.26;10764;4.5;17.7
+E05013789;Twickenham Riverside;Richmond upon Thames;15;0;0;1;0;15;15;1.79;11301;8.4;13.3
+E05013790;West Twickenham;Richmond upon Thames;19;0;0;0;0;19;11;1.55;11437;12.3;16.6
+E05013791;Whitton;Richmond upon Thames;12;0;0;1;0;12;7;1.71;10517;7.0;11.4
+E05011095;Borough & Bankside;Southwark;20;3;0;0;0;20;25;1.0;10143;20.0;19.7
+E05011096;Camberwell Green;Southwark;13;0;0;0;0;13;19;0.92;15792;14.1;8.2
+E05011097;Champion Hill;Southwark;11;0;1;2;0;11;13;1.04;8990;10.6;12.2
+E05011098;Chaucer;Southwark;18;1;0;0;0;18;29;0.75;14907;23.9;12.1
+E05011099;Dulwich Hill;Southwark;16;0;0;0;0;16;8;1.01;9499;15.9;16.8
+E05011100;Dulwich Village;Southwark;31;0;0;1;0;31;17;2.62;10206;11.8;30.4
+E05011101;Dulwich Wood;Southwark;37;0;0;3;0;36;22;3.01;10152;12.3;36.4
+E05011102;Faraday;Southwark;12;0;0;0;0;12;26;1.1;12108;10.9;9.9
+E05011103;Goose Green;Southwark;20;0;0;1;0;20;12;1.16;13452;17.3;14.9
+E05011104;London Bridge & West Bermondsey;Southwark;25;1;0;1;0;25;33;1.17;16002;21.4;15.6
+E05011105;Newington;Southwark;12;1;0;0;0;12;13;0.79;13395;15.2;9.0
+E05011106;North Bermondsey;Southwark;14;1;0;0;0;14;13;0.92;15079;15.3;9.3
+E05011107;North Walworth;Southwark;16;1;0;1;0;16;40;0.79;18396;20.2;8.7
+E05011108;Nunhead & Queen's Road;Southwark;12;0;1;2;0;11;15;1.31;15608;9.1;7.7
+E05011109;Old Kent Road;Southwark;23;0;0;1;0;23;16;1.65;18908;13.9;12.2
+E05011110;Peckham;Southwark;9;0;0;0;0;9;20;0.86;15074;10.4;6.0
+E05011111;Peckham Rye;Southwark;23;0;0;0;0;23;10;1.89;9867;12.2;23.3
+E05011112;Rotherhithe;Southwark;20;1;3;0;0;19;13;1.41;15631;14.2;12.8
+E05011113;Rye Lane;Southwark;23;0;1;1;0;23;26;1.27;15055;18.1;15.3
+E05011116;South Bermondsey;Southwark;19;0;0;1;0;18;17;1.22;16053;15.6;11.8
+E05011114;St George's;Southwark;11;1;0;0;0;11;43;0.57;8881;19.2;12.4
+E05011115;St Giles;Southwark;12;0;1;1;0;11;22;1.12;15740;10.7;7.6
+E05011117;Surrey Docks;Southwark;19;0;0;0;0;19;8;1.25;13428;15.2;14.1
+E05013754;Beddington;Sutton;27;0;0;1;2;26;12;5.1;11266;5.3;24.0
+E05013755;Belmont;Sutton;19;0;0;1;0;19;7;2.4;12097;7.9;15.7
+E05013756;Carshalton Central;Sutton;23;0;0;2;0;22;10;2.18;11708;10.6;19.6
+E05013757;Carshalton South & Clockhouse;Sutton;23;0;0;1;0;23;9;7.02;9993;3.3;23.0
+E05013758;Cheam;Sutton;9;0;0;1;0;9;7;3.93;10732;2.3;8.4
+E05013759;Hackbridge;Sutton;11;0;0;1;0;10;6;1.07;7716;10.3;14.3
+E05013760;North Cheam;Sutton;19;0;0;0;0;19;9;1.64;11446;11.6;16.6
+E05013763;South Beddington & Roundshaw;Sutton;16;0;0;0;0;16;7;2.9;10771;5.5;14.9
+E05013761;St Helier East;Sutton;9;0;0;0;0;9;5;1.12;8495;8.0;10.6
+E05013762;St Helier West;Sutton;17;0;0;0;0;17;10;1.45;12253;11.7;13.9
+E05013764;Stonecot;Sutton;14;0;0;0;0;14;7;1.57;8633;8.9;16.2
+E05013765;Sutton Central;Sutton;25;0;0;0;0;25;17;1.14;13399;21.9;18.7
+E05013766;Sutton North;Sutton;20;0;0;1;0;20;14;1.99;11491;10.1;17.4
+E05013767;Sutton South;Sutton;11;0;0;1;0;11;11;1.39;12753;7.9;8.6
+E05013768;Sutton West & East Cheam;Sutton;9;0;0;1;0;9;16;1.56;11033;5.8;8.2
+E05013769;The Wrythe;Sutton;15;0;0;1;0;14;7;1.38;11186;10.9;13.4
+E05013770;Wallington North;Sutton;17;0;0;1;0;17;12;1.62;12221;10.5;13.9
+E05013771;Wallington South;Sutton;14;0;0;0;0;14;10;1.75;11255;8.0;12.4
+E05013772;Worcester Park North;Sutton;6;0;0;0;0;6;5;1.31;8420;4.6;7.1
+E05013773;Worcester Park South;Sutton;4;0;0;0;0;4;6;1.33;7104;3.0;5.6
+E05009317;Bethnal Green East;Tower Hamlets;19;2;0;0;0;19;17;1.21;22226;15.7;8.5
+E05009331;Bethnal Green West;Tower Hamlets;15;1;2;2;0;15;17;1.08;20636;13.8;7.3
+E05009318;Blackwall & Cubitt Town;Tower Hamlets;20;3;0;0;0;20;10;1.35;26623;14.8;7.5
+E05009319;Bow East;Tower Hamlets;22;1;1;0;0;22;16;1.87;20564;11.8;10.7
+E05009320;Bow West;Tower Hamlets;19;2;0;0;0;18;17;1.36;14089;14.0;13.5
+E05009321;Bromley North;Tower Hamlets;9;3;0;0;0;8;13;0.6;12740;15.0;7.1
+E05009322;Bromley South;Tower Hamlets;9;2;0;0;0;8;8;0.69;14667;13.0;6.1
+E05009323;Canary Wharf;Tower Hamlets;20;5;1;0;0;17;11;1.42;21062;14.0;9.5
+E05009324;Island Gardens;Tower Hamlets;15;2;0;0;0;15;6;1.04;15568;14.4;9.6
+E05009325;Lansbury;Tower Hamlets;25;1;0;0;0;25;9;1.27;23465;19.7;10.7
+E05009326;Limehouse;Tower Hamlets;7;1;0;0;0;7;11;0.4;6638;17.6;10.5
+E05009327;Mile End;Tower Hamlets;20;1;0;0;0;20;22;1.21;22914;16.6;8.7
+E05009328;Poplar;Tower Hamlets;18;3;0;0;0;16;14;0.7;8645;25.9;20.8
+E05009332;Shadwell;Tower Hamlets;20;2;1;1;0;20;12;0.63;13762;31.8;14.5
+E05009333;Spitalfields & Banglatown;Tower Hamlets;17;2;1;0;0;16;28;0.91;14584;18.6;11.7
+E05009329;St Dunstan's;Tower Hamlets;10;0;0;0;0;10;13;0.68;14805;14.7;6.8
+E05009330;St Katharine's & Wapping;Tower Hamlets;21;1;1;0;0;20;8;1.06;12286;19.8;17.1
+E05009334;Stepney Green;Tower Hamlets;11;0;0;0;0;11;10;0.66;13037;16.7;8.4
+E05009335;Weavers;Tower Hamlets;8;0;1;0;0;7;9;0.67;13571;11.9;5.9
+E05009336;Whitechapel;Tower Hamlets;17;1;0;0;0;17;21;0.96;22358;17.7;7.6
+E05013882;Cann Hall;Waltham Forest;20;0;0;0;0;20;7;1.01;16215;19.9;12.3
+E05013883;Cathall;Waltham Forest;14;1;1;0;0;14;12;0.9;10630;15.6;13.2
+E05013884;Chapel End;Waltham Forest;22;0;0;0;0;22;14;1.63;13580;13.5;16.2
+E05013885;Chingford Green;Waltham Forest;32;0;1;0;0;32;11;3.83;11423;8.3;28.0
+E05013886;Endlebury;Waltham Forest;14;0;0;0;0;14;8;1.64;9273;8.6;15.1
+E05013887;Forest;Waltham Forest;23;0;1;0;0;23;15;2.15;17522;10.7;13.1
+E05013888;Grove Green;Waltham Forest;14;0;1;0;0;14;10;0.9;14904;15.6;9.4
+E05013889;Hale End & Highams Park South;Waltham Forest;12;0;0;0;0;12;6;1.81;9595;6.6;12.5
+E05013890;Hatch Lane & Highams Park North;Waltham Forest;17;0;1;0;0;17;9;2.72;12822;6.2;13.3
+E05013891;High Street;Waltham Forest;18;1;2;0;0;18;26;0.82;12586;22.0;14.3
+E05013892;Higham Hill;Waltham Forest;18;0;0;0;0;18;4;3.03;14441;5.9;12.5
+E05013893;Hoe Street;Waltham Forest;21;0;0;0;0;21;24;1.07;14313;19.6;14.7
+E05013894;Larkswood;Waltham Forest;17;0;0;0;0;17;12;2.17;13387;7.8;12.7
+E05013895;Lea Bridge;Waltham Forest;22;0;0;1;0;22;17;2.5;16171;8.8;13.6
+E05013896;Leyton;Waltham Forest;17;0;0;0;0;17;9;1.97;13575;8.6;12.5
+E05013897;Leytonstone;Waltham Forest;16;1;1;0;0;16;13;1.32;12395;12.1;12.9
+E05013898;Markhouse;Waltham Forest;7;1;2;0;0;5;21;0.75;9221;9.3;7.6
+E05013899;St James;Waltham Forest;15;1;1;0;0;15;10;3.11;13659;4.8;11.0
+E05013900;Upper Walthamstow;Waltham Forest;18;0;1;0;0;18;8;1.67;8544;10.8;21.1
+E05013901;Valley;Waltham Forest;24;0;0;0;0;24;13;2.21;14412;10.9;16.7
+E05013902;William Morris;Waltham Forest;13;0;0;0;0;13;13;0.95;15063;13.7;8.6
+E05013903;Wood Street;Waltham Forest;15;0;1;0;0;15;16;0.7;9982;21.5;15.0
+E05014009;Balham;Wandsworth;15;2;0;2;0;14;11;1.45;17426;10.4;8.6
+E05014010;Battersea Park;Wandsworth;17;0;0;1;0;17;17;1.8;20014;9.5;8.5
+E05014011;East Putney;Wandsworth;18;1;0;0;0;18;17;1.66;17308;10.8;10.4
+E05014012;Falconbrook;Wandsworth;17;0;1;1;0;17;24;0.85;12413;20.1;13.7
+E05014013;Furzedown;Wandsworth;20;0;0;0;0;20;14;1.57;18540;12.8;10.8
+E05014014;Lavender;Wandsworth;14;0;0;0;0;14;21;0.79;13977;17.7;10.0
+E05014015;Nine Elms;Wandsworth;10;1;0;1;0;9;12;0.81;10102;12.4;9.9
+E05014016;Northcote;Wandsworth;11;0;0;0;0;11;4;1.43;12247;7.7;9.0
+E05014017;Roehampton;Wandsworth;35;0;0;0;0;35;16;4.11;19354;8.5;18.1
+E05014019;Shaftesbury & Queenstown;Wandsworth;23;0;0;1;0;22;14;1.43;15766;16.1;14.6
+E05014020;South Balham;Wandsworth;15;1;0;0;0;15;8;1.53;9577;9.8;15.7
+E05014021;Southfields;Wandsworth;8;1;0;0;0;7;5;1.15;12474;7.0;6.4
+E05014018;St Mary's;Wandsworth;20;0;0;1;0;20;17;0.97;15876;20.7;12.6
+E05014022;Thamesfield;Wandsworth;13;0;0;1;0;13;18;1.59;17202;8.2;7.6
+E05014023;Tooting Bec;Wandsworth;13;1;0;0;0;13;9;1.14;17365;11.4;7.5
+E05014024;Tooting Broadway;Wandsworth;27;1;0;0;0;27;17;1.62;17894;16.7;15.1
+E05014025;Trinity;Wandsworth;13;1;0;1;0;13;11;1.0;11463;13.1;11.3
+E05014026;Wandle;Wandsworth;10;0;0;1;0;9;6;0.82;10689;12.2;9.4
+E05014027;Wandsworth Common;Wandsworth;21;0;0;1;0;21;11;2.82;16562;7.5;12.7
+E05014028;Wandsworth Town;Wandsworth;27;0;0;1;0;27;21;1.56;19814;17.3;13.6
+E05014029;West Hill;Wandsworth;23;1;0;0;0;23;7;1.68;16847;13.7;13.7
+E05014030;West Putney;Wandsworth;26;0;0;0;0;26;15;2.52;16949;10.3;15.3
+E05013792;Abbey Road;Westminster;19;0;0;0;0;19;12;1.21;13889;15.7;13.7
+E05013793;Bayswater;Westminster;14;1;0;0;0;14;20;0.66;12000;21.1;11.7
+E05013794;Church Street;Westminster;8;1;0;0;0;7;11;0.45;12324;18.0;6.5
+E05013795;Harrow Road;Westminster;19;0;0;0;0;19;13;0.49;11572;38.5;16.4
+E05013796;Hyde Park;Westminster;24;4;1;1;0;21;36;1.78;11572;13.5;20.7
+E05013797;Knightsbridge & Belgravia;Westminster;26;2;0;0;0;26;35;2.05;11198;12.7;23.2
+E05013798;Lancaster Gate;Westminster;14;3;0;0;0;14;21;1.61;10974;8.7;12.8
+E05013799;Little Venice;Westminster;13;1;0;0;0;13;11;0.63;11008;20.5;11.8
+E05013800;Maida Vale;Westminster;11;1;0;0;0;10;14;0.69;11963;15.9;9.2
+E05013801;Marylebone;Westminster;15;0;0;0;0;15;29;1.1;12546;13.7;12.0
+E05013802;Pimlico North;Westminster;14;2;0;1;0;14;32;0.6;10709;23.5;13.1
+E05013803;Pimlico South;Westminster;10;1;0;0;0;10;10;0.49;10483;20.5;9.5
+E05013804;Queen's Park;Westminster;13;0;0;0;0;13;10;0.58;12678;22.5;10.3
+E05013805;Regent's Park;Westminster;23;3;0;1;0;22;26;2.42;12850;9.5;17.9
+E05013806;St James's;Westminster;58;8;0;1;0;53;81;3.16;11376;18.4;51.0
+E05013807;Vincent Square;Westminster;20;0;0;0;0;20;18;0.62;10779;32.4;18.6
+E05013808;West End;Westminster;40;7;2;0;0;38;73;2.28;12470;17.5;32.1
+E05013809;Westbourne;Westminster;11;0;0;0;0;11;15;0.63;11976;17.5;9.2

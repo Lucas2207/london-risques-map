@@ -1,0 +1,64 @@
+{
+ "population": {
+  "valeur": 69483939,
+  "date": "2025-06-30",
+  "source": "ONS, estimations de population de mi-année (Nomis)",
+  "url": "https://www.nomisweb.co.uk/sources/pest",
+  "verifie": true
+ },
+ "superficie": {
+  "valeur": 242741,
+  "unite": "km²",
+  "date": "",
+  "source": "ONS, Standard Area Measurements (surface jusqu’à la laisse de haute mer, Royaume-Uni)",
+  "url": "https://www.data.gov.uk/dataset/standard-area-measurements-for-the-countries-december-2024-in-the-uk",
+  "verifie": false
+ },
+ "pib": {
+  "valeur": 3050,
+  "unite": "milliards £",
+  "date": "2025",
+  "source": "ONS, comptes trimestriels 2025 (PIB nominal, ordre de grandeur : somme des quatre trimestres)",
+  "url": "https://www.ons.gov.uk/economy/grossdomesticproductgdp/bulletins/quarterlynationalaccounts/latest",
+  "verifie": false
+ },
+ "routes": {
+  "total_km": 397830,
+  "autoroutes_km": 3700,
+  "date": "2025",
+  "source": "Department for Transport, Road lengths in Great Britain 2025 (247 200 miles ; autoroutes : 2 300 miles en 2024) ; Grande-Bretagne, sans l’Irlande du Nord",
+  "url": "https://www.gov.uk/government/statistics/road-lengths-in-great-britain-2025",
+  "verifie": true
+ },
+ "rail": {
+  "lignes_km": 15747,
+  "lgv_km": 109,
+  "date": "2024-2025",
+  "source": "ORR, Rail infrastructure and assets 2024-25 (longueur des lignes, Grande-Bretagne) ; grande vitesse : HS1 (Londres – tunnel sous la Manche)",
+  "url": "https://dataportal.orr.gov.uk/statistics/infrastructure-and-emissions/rail-infrastructure-and-assets",
+  "verifie": true
+ },
+ "air": {
+  "passagers_millions": 299.4,
+  "date_passagers": "2025",
+  "source": "Civil Aviation Authority, données annuelles des aéroports 2025",
+  "url": "https://www.caa.co.uk/data-and-analysis/uk-aviation-market/airports/uk-airport-data/uk-airport-data-2025/annual-2025/",
+  "verifie": true,
+  "carte": {
+   "civil": 96,
+   "militaire": 42,
+   "aérodrome": 78
+  }
+ },
+ "ports": {
+  "carte": {
+   "maritime": 7,
+   "intérieur": 0
+  },
+  "fret_mt": 428.3,
+  "date_fret": "2025",
+  "source": "Department for Transport, Port freight annual statistics 2025 (tous les ports du Royaume-Uni) ; points repères : OpenStreetMap",
+  "url": "https://www.gov.uk/government/statistics/port-freight-annual-statistics-2025",
+  "verifie": true
+ }
+}
