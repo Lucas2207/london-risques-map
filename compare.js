@@ -139,7 +139,7 @@ let pickTerritory = () => false; // remplacé ici ; appelé par les noms cliquab
 
   function table(cols) {
     if (!cols.length) return '';
-    const head = cols.map((c) => `<th scope="col" style="border-top:4px solid ${c.color}">${state.mode === 'time' ? `${colName(c)}<br>${c.year}` : colName(c)}`
+    const head = cols.map((c) => `<th scope="col" style="--col:${c.color}">${state.mode === 'time' ? `${colName(c)}<br>${c.year}` : colName(c)}`
       + `${state.mode === 'territories' ? `<button type="button" class="remove" data-remove="${c.territory.id}" title="${t('remove')}" aria-label="${t('remove')} ${colName(c)}">×</button>` : ''}</th>`).join('');
     // Colonne de référence : la Région entière (sauf si elle est déjà comparée)
     const ref = state.mode === 'territories' && !cols.some((c) => c.territory.type === 'region') ? { territory: regionTerritory(), year: state.year } : null;
