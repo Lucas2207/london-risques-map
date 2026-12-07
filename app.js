@@ -342,6 +342,8 @@ const WATER_LINKS = {
   dwi: 'https://www.dwi.gov.uk/',
   thames: 'https://www.thameswater.co.uk/help/water-and-waste-help/water-quality/check-your-water-quality',
   affinity: 'https://www.affinitywater.co.uk/water-quality',
+  ses: 'https://seswater.co.uk/household/your-water/water-quality',
+  essex: 'https://www.eswater.co.uk/waterquality',
 };
 // Compagnies d'eau par borough (zones d'approvisionnement, à quelques rues près sur les limites)
 // Indicatif : la compagnie se vérifie avec le code postal
@@ -350,9 +352,20 @@ const WATER_COMPANY = { E09000003: 'Thames Water, Affinity Water', E09000005: 'T
   E09000029: 'SES Water, Thames Water', E09000008: 'Thames Water, SES Water', E09000016: 'Essex & Suffolk Water',
   E09000002: 'Essex & Suffolk Water, Thames Water', E09000026: 'Essex & Suffolk Water, Thames Water' };
 const pfasHtml = () => `<p class="sub">${t('pfasTitle')}</p><p class="note">${t('pfasText')}</p>`;
-const waterLinksHtml = (dep, code) => `<p><a class="action link" href="${WATER_LINKS.thames}" target="_blank" rel="noopener">${t('addressWaterLink')}</a></p>`
-  + (!code || /Affinity/.test(WATER_COMPANY[code] || '') ? `<p><a class="action link" href="${WATER_LINKS.affinity}" target="_blank" rel="noopener">${t('addressWaterLinkAffinity')}</a></p>` : '')
-  + `<p><a class="action link" href="${WATER_LINKS.dwi}" target="_blank" rel="noopener">${t('addressWaterLink2')}</a></p>`;
+// Liens des compagnies qui desservent le borough (toutes si le borough n'est pas connu) ; Thames Water par défaut.
+// Code postal complet : lien direct vers la page de résultats de Thames Water (#/results/SW1A2AA)
+const FULL_POSTCODE = /^[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}$/i;
+const waterLink = (href, label) => `<p><a class="action link" href="${href}" target="_blank" rel="noopener">${label}</a></p>`;
+const waterLinksHtml = (dep, code, postcode) => {
+  const company = code ? WATER_COMPANY[code] || 'Thames Water' : 'Thames Water, Affinity Water, SES Water, Essex & Suffolk Water';
+  const full = postcode && FULL_POSTCODE.test(postcode.trim());
+  return (/Thames/.test(company) ? waterLink(full ? `${WATER_LINKS.thames}#/results/${postcode.replace(/\s/g, '').toUpperCase()}` : WATER_LINKS.thames,
+    full ? `${t('addressWaterLinkPc')} ${postcode.trim().toUpperCase()} (Thames Water)` : t('addressWaterLink')) : '')
+    + (/Affinity/.test(company) ? waterLink(WATER_LINKS.affinity, t('addressWaterLinkAffinity')) : '')
+    + (/SES/.test(company) ? waterLink(WATER_LINKS.ses, t('addressWaterLinkSes')) : '')
+    + (/Essex/.test(company) ? waterLink(WATER_LINKS.essex, t('addressWaterLinkEssex')) : '')
+    + waterLink(WATER_LINKS.dwi, t('addressWaterLink2'));
+};
 const waterTextHtml = (dep, postcodes, code) => `<p class="note">${t('addressWaterText')}</p>`
   + (code ? `<p class="note">${t('addressWaterHint')} : <b>${WATER_COMPANY[code] || 'Thames Water'}</b>${postcodes ? ` · ${postcodes}` : ''}</p>` : '');
 const POSTCODES = {};

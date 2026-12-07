@@ -110,7 +110,7 @@
 
   // --- Eau du robinet : compagnie d'eau (indicatif), outil de qualité par code postal, DWI ---
   const waterHtml = (r) => waterTextHtml(null, r.pc, r.borough)
-    + waterLinksHtml(null, r.borough)
+    + waterLinksHtml(null, r.borough, r.pc)
     + pfasHtml();
 
   // Bruit : tranche de décibels lue sur les cartes du Defra
