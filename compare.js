@@ -220,7 +220,8 @@ let pickTerritory = () => false; // remplacé ici ; appelé par les noms cliquab
   }
 
   // ---- Surlignage sur la carte principale ------------------------------------------------
-  function drawHighlight(fit) {
+  // La carte ne bouge pas : la sélection est surlignée là où elle est, sans recadrage
+  function drawHighlight() {
     if (highlightLayer) { map.removeLayer(highlightLayer); highlightLayer = null; }
     if (panel.hidden || !state.highlight) return;
     const seen = new Set();
@@ -233,11 +234,10 @@ let pickTerritory = () => false; // remplacé ici ; appelé par les noms cliquab
     });
     if (!group.getLayers().length) return;
     highlightLayer = group.addTo(map);
-    if (fit && window.innerWidth > 700) map.fitBounds(group.getBounds(), { paddingTopLeft: [330, 30], paddingBottomRight: [680, 30], maxZoom: 14 });
   }
 
   // ---- Panneau -------------------------------------------------------------------------------
-  function render(fit = false) {
+  function render() {
     if (panel.hidden) return;
     const cols = columns();
     panel.innerHTML = `<header><h2>${t('compareTitle')}</h2><button type="button" data-close>${t('close')}</button></header>`
@@ -246,20 +246,19 @@ let pickTerritory = () => false; // remplacé ici ; appelé par les noms cliquab
     if (input) input.value = query;
     // Ligne des noms fixée sous la barre de titre
     panel.style.setProperty('--cmp-head', `${panel.querySelector(':scope > header').offsetHeight - 12}px`);
-    drawHighlight(fit);
+    drawHighlight();
     drawPickLayer().catch(console.error);
   }
 
-  function open() { panel.hidden = false; render(true); }
+  function open() { panel.hidden = false; render(); }
   function closePanel() {
     panel.hidden = true;
     state.picking = false;
-    drawHighlight(false);
+    drawHighlight();
     drawPickLayer().catch(console.error);
   }
 
-  // fit : recadrer la carte sur la sélection (pas quand on choisit en cliquant sur la carte, pour qu'elle ne bouge pas sous la souris)
-  function add(id, fit = true) {
+  function add(id) {
     message = '';
     const type = typeOf(id);
     if (state.mode === 'time') {
@@ -273,7 +272,7 @@ let pickTerritory = () => false; // remplacé ici ; appelé par les noms cliquab
     }
     query = '';
     panel.hidden = false;
-    render(fit && !message);
+    render();
   }
 
   // Noms cliquables de la carte : comparateur ouvert, un clic sur un territoire du niveau choisi l'ajoute (ou le retire s'il y est déjà)
@@ -284,7 +283,7 @@ let pickTerritory = () => false; // remplacé ici ; appelé par les noms cliquab
       list.splice(list.indexOf(id), 1);
       message = '';
       render();
-    } else if (list.length < MAX) add(id, false);
+    } else if (list.length < MAX) add(id);
     else { message = `${t('compareFull')} ${t('pickRemoveHint')}`; render(); }
     return true;
   };
@@ -346,7 +345,7 @@ let pickTerritory = () => false; // remplacé ici ; appelé par les noms cliquab
       state.mode = d.mode;
       state.picking = false;
       if (d.mode === 'time' && !state.years.length) state.years = [population.annees[0], BASE_YEAR];
-      render(true);
+      render();
     } else if (d.level) {
       if (d.level !== state.level) {
         state.level = d.level;
