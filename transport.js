@@ -100,9 +100,14 @@ let transportLegend = () => [];
     const add = (feature, options, kindLabel) => {
       const [lon, lat] = feature.geometry.coordinates;
       L.marker([lat, lon], { icon: options, title: feature.properties.names[lang], zIndexOffset: 500 })
-        .bindPopup(() => `<b>${feature.properties.names[lang]}</b><br>${t(kindLabel)}${feature.properties.icao ? ` (${feature.properties.icao})` : ''}${feature.properties.type === 'maritime' || feature.properties.type === 'intérieur' ? `<br><small>${t('portPoint')}</small>` : ''}`).addTo(hubGroup);
+        .bindPopup(() => `<b>${feature.properties.names[lang]}</b><br>${t(kindLabel)}${feature.properties.networks?.length ? `<br><small>${feature.properties.networks.join(' · ')}</small>` : ''}${feature.properties.icao ? ` (${feature.properties.icao})` : ''}${feature.properties.type === 'maritime' || feature.properties.type === 'intérieur' ? `<br><small>${t('portPoint')}</small>` : ''}`).addTo(hubGroup);
     };
-    if (map.getZoom() >= 10.5) hubs.stations.forEach((f) => add(f, icon('station', '🚆︎', map.getZoom() >= 13 ? 20 : 15), 'station'));
+    // Gares (National Rail, Overground, Elizabeth line) dès l'échelle de la ville ; stations de métro et du DLR de plus près
+    const KINDS = { rail: ['', '🚆︎', 'station', 10.5], metro: [' metro', '🚇︎', 'metroStation', 12], dlr: [' dlr', '🚈︎', 'dlrStation', 12] };
+    hubs.stations.forEach((f) => {
+      const [cls, glyph, label, minZoom] = KINDS[f.properties.kind] || KINDS.rail;
+      if (map.getZoom() >= minZoom) add(f, icon(`station${cls}`, glyph, map.getZoom() >= 13 ? 20 : 15), label);
+    });
     // Aéroports de tout le Royaume-Uni : les aérodromes légers seulement à partir de l'échelle régionale
     const AIR = { civil: ['civil', 30, 'airport'], militaire: ['militaire', 26, 'militaryAirport'], 'aérodrome': ['aerodrome', 16, 'aerodrome'] };
     hubs.airports.forEach((f) => {

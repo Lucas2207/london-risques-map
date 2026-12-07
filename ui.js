@@ -49,7 +49,8 @@ const mapLegend = (() => {
         + row('fill-outside', 'legendOutside')
         + (typeof transportLegend === 'function' ? transportLegend() : []).map(([color, label, kind = '']) => `<div><i class="swatch transport ${kind}" style="border-color:${color}"></i><span>${label}</span></div>`).join('')
         + (typeof riskLegend === 'function' ? riskLegend() : '')
-        + (checkbox('show-hubs').checked ? `<div><i class="swatch hub-key">🚆︎</i><span>${t('station')}</span></div><div><i class="swatch hub-key">✈︎</i><span>${t('airport')}</span></div><div><i class="swatch hub-key">⚓︎</i><span>${t('portLegend')}</span></div>` : '')
+        + (checkbox('show-zones')?.checked ? `<div><i class="swatch" style="height:10px;background:#7c3aed22;border:2px dashed #6d28d9"></i><span>${t('fareZones')}</span></div>` : '')
+        + (checkbox('show-hubs').checked ? `<div><i class="swatch hub-key">🚆︎</i><span>${t('station')}</span></div><div><i class="swatch hub-key">🚇︎</i><span>${t('metroStation')}</span></div><div><i class="swatch hub-key">🚈︎</i><span>${t('dlrStation')}</span></div><div><i class="swatch hub-key">✈︎</i><span>${t('airport')}</span></div><div><i class="swatch hub-key">⚓︎</i><span>${t('portLegend')}</span></div>` : '')
         + theme);
   }
 
@@ -65,7 +66,7 @@ const mapLegend = (() => {
   };
   control.addTo(map);
   render();
-  ['show-communes', 'show-police', 'show-pop', 'show-crime', 'pop-level', 'show-hubs'].forEach((id) => {
+  ['show-communes', 'show-police', 'show-pop', 'show-crime', 'pop-level', 'show-hubs', 'show-zones'].forEach((id) => {
     document.getElementById(id).addEventListener('change', render);
   });
   onLanguage(render);

@@ -257,7 +257,12 @@ const STRINGS = {
   seaport: ["Port maritime","Seaport"],
   inlandPort: ["Port intérieur (voie navigable)","Inland port (waterway)"],
   portPoint: ["Point repère, pas le contour du port.","Reference point, not the port outline."],
-  hubs: ["Gares, aéroports et ports","Stations, airports and ports"],
+  hubs: ["Gares et stations, aéroports, ports","Stations, airports and ports"],
+  fareZones: ["Zones tarifaires TfL (1 à 6)","TfL fare zones (1–6)"],
+  zone: ["Zone","Zone"],
+  zonesNote: ["Zones tarifaires : TfL ne publie que la zone de chaque gare ; les limites sont tracées entre les gares (à mi-chemin entre deux gares de zones différentes, par les gares de deux zones) et sont donc approximatives. Zones 7 à 9 (hors du Grand Londres) non montrées.","Fare zones: TfL only publishes the zone of each station; boundaries are drawn between stations (halfway between two stations in different zones, through stations in two zones), so they are approximate. Zones 7–9 (outside Greater London) not shown."],
+  metroStation: ["Station de métro (Underground)","Underground station"],
+  dlrStation: ["Station du DLR","DLR station"],
   portLegend: ["Port","Port"],
   soon: ["à venir","coming soon"],
   addressPlaceholder: ["Chercher une adresse (ex. 10 Downing Street, SW1A 2AA)…","Search an address (e.g. 10 Downing Street, SW1A 2AA)…"],
@@ -548,7 +553,8 @@ const STRINGS = {
 };
 
 const requested = new URLSearchParams(window.location.search).get('lang') || window.localStorage.getItem('lang');
-let lang = LANGS.includes(requested) ? requested : 'fr';
+// Anglais par défaut (carte de Londres) ; le choix reste dans l'adresse (?lang=fr) et dans le navigateur
+let lang = LANGS.includes(requested) ? requested : 'en';
 const languageListeners = [];
 
 // Outer London (variable « petiteCouronne » héritée de la carte de Paris) : affiché par défaut ; choix gardé dans l'adresse (?pc=0) et dans le navigateur

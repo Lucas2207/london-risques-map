@@ -128,6 +128,9 @@ select, input[type="search"] { width: 100%; margin: 3px 0; padding: 5px 6px; bor
 .hub { background: none; border: 0; }
 .hub span { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; color: #fff; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.5); line-height: 1; }
 .hub.station span { background: #1d4f86; border-radius: 5px; font-size: 11px; }
+.hub.station.metro span { background: #dc241f; border-radius: 50%; }
+.hub.station.dlr span { background: #00a4a7; border-radius: 50%; }
+.zone-label span { display: inline-block; transform: translate(-50%, -50%); white-space: nowrap; padding: 1px 6px; border-radius: 9px; background: rgba(109, 40, 217, .85); color: #fff; font-size: 11px; font-weight: 600; }
 .hub.airport span { background: #b3261e; border-radius: 50%; font-size: 18px; }
 .hub.airport.militaire span { background: #5b6236; }
 .map-label.airport .label-inner { font-size: 13.5px; font-weight: 700; color: #8f1d17; }

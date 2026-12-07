@@ -32,7 +32,7 @@ const quartersReady = getJson('quartiers.geojson').then((data) => { quartersData
       // Aéroports civils nommés de loin ; bases militaires à l'échelle d'une province ; aérodromes légers à l'échelle régionale
       hubs.airports.filter((f) => ({ civil: 0, militaire: 9, 'aérodrome': 11.5 }[f.properties.type] <= zoom)).forEach((f) => push(f, 'airport'));
       hubs.ports.filter((f) => zoom >= (f.properties.type === 'maritime' ? 7.5 : 9)).forEach((f) => push(f, 'port'));
-      hubs.stations.filter((f) => (zoom >= 13.5 ? true : major.test(f.properties.names.fr) && zoom >= 11.5)).forEach((f) => push(f, 'station'));
+      hubs.stations.filter((f) => (zoom >= 13.5 ? true : f.properties.kind === 'rail' && major.test(f.properties.names.fr) && zoom >= 11.5)).forEach((f) => push(f, 'station'));
     }
     if (zoom < 10.75) {
       if (regionBounds) list.push({ name: t('city'), at: regionBounds.getCenter(), kind: 'capital' });

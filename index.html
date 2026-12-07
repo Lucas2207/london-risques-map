@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="fr">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Londres – carte des risques</title>
+  <title>London – risk map</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
   <link rel="stylesheet" href="style.css">
@@ -24,8 +24,8 @@
     <div id="layers-quick">
       <div class="toolbar">
         <div class="lang-switch" role="group" aria-label="Langue / Language">
-          <button type="button" data-lang="fr" lang="fr">FR</button>
           <button type="button" data-lang="en" lang="en">EN</button>
+          <button type="button" data-lang="fr" lang="fr">FR</button>
         </div>
         <button type="button" id="reset" data-i18n="reset"></button>
         <button id="theme-toggle" class="theme-switch" type="button" role="switch" aria-checked="false" aria-label="Dark mode">
@@ -199,6 +199,7 @@
       <details>
         <summary data-i18n="transport"></summary>
         <label><input type="checkbox" id="show-hubs"> <span data-i18n="hubs"></span></label>
+        <label><input type="checkbox" id="show-zones"> <span data-i18n="fareZones"></span></label>
         <label><input type="checkbox" id="net-metro"> <span data-i18n="net_metro"></span></label>
         <label><input type="checkbox" id="net-tram"> <span data-i18n="net_tram"></span></label>
         <label><input type="checkbox" id="net-rer"> <span data-i18n="net_rer"></span></label>
@@ -207,6 +208,7 @@
         <label><input type="checkbox" id="show-stops"> <span data-i18n="stops"></span></label>
         <select id="line-select" data-i18n-aria="oneLine"></select>
         <p class="note" data-i18n="stopsNote"></p>
+        <p class="note" data-i18n="zonesNote"></p>
         <p class="note" id="transport-note"></p>
       </details>
       <h3 class="group" data-i18n="groupCrisis"></h3>
@@ -269,8 +271,8 @@
       <strong id="cmp-title"></strong>
       <span id="cmp-controls"></span>
       <div class="lang-switch" role="group" aria-label="Langue / Language">
-        <button type="button" data-lang="fr" lang="fr">FR</button>
         <button type="button" data-lang="en" lang="en">EN</button>
+        <button type="button" data-lang="fr" lang="fr">FR</button>
       </div>
       <span id="cmp-note" class="note"></span>
     </header>
@@ -294,8 +296,8 @@
       <button type="button" id="split-successive" class="action" data-i18n="successiveYears"></button>
       <label class="inline"><input type="checkbox" id="split-sync" checked> <span data-i18n="syncMaps"></span></label>
       <div class="lang-switch" role="group" aria-label="Langue / Language">
-        <button type="button" data-lang="fr" lang="fr">FR</button>
         <button type="button" data-lang="en" lang="en">EN</button>
+        <button type="button" data-lang="fr" lang="fr">FR</button>
       </div>
       <button id="split-theme-toggle" class="theme-switch" type="button" role="switch" aria-label="Dark mode">
         <span class="track-icon sun" aria-hidden="true">☀︎</span>
@@ -323,6 +325,7 @@
   <script src="commune.js"></script>
   <script src="compare.js"></script>
   <script src="transport.js"></script>
+  <script src="zones.js"></script>
   <script src="risques.js"></script>
   <script src="split.js"></script>
   <script src="country.js"></script>

@@ -22,6 +22,11 @@
       fetch('https://tiles.openfreemap.org/styles/liberty').then((r) => r.json()), regionReady, getJson('communes.geojson')]);
     pcGeometry = region.features.find((f) => f.properties.TERR === 'pc')?.geometry;
     pcNames = communesData.features.filter((f) => f.properties.TERR === 'pc').map((f) => f.properties.NAMEFRE);
+    // Gares, arrêts et aéroports du fond retirés : la couche « Gares et stations, aéroports, ports » les montre, à leur position exacte
+    style.layers = style.layers.filter((layer) => !['poi_transit', 'airport'].includes(layer.id));
+    style.layers.filter((layer) => /^poi_r/.test(layer.id)).forEach((layer) => {
+      layer.filter = ['all', layer.filter, ['!', ['match', ['get', 'class'], ['airport', 'bus', 'rail', 'railway', 'aerialway', 'ferry_terminal'], true, false]]];
+    });
     style.layers.forEach((layer) => {
       const field = JSON.stringify(layer.layout?.['text-field'] || '');
       if (layer.type !== 'symbol' || !field.includes('name')) return;
