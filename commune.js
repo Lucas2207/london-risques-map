@@ -109,7 +109,7 @@
         + `<dt>${t('density')}</dt><dd>${number(Math.round(residents / (p.AREA / 1e6)))}<br>${vsRegion(residents / (p.AREA / 1e6), regionFigures()?.density)}</dd>` : '')
       + `<dt>${t('area')}</dt><dd>${number(p.AREA / 1e6, 2)} km²</dd></dl>`
       + `<p class="police">${policeHtml(p.POLICEZONE)}</p>`
-      + `<div class="row">${compareButton(`c:${p.NISCODE}`)}<button type="button" class="action" data-close>${t('back')}</button></div>`
+      + `<div class="row">${compareButton(`c:${p.NISCODE}`)}<button type="button" class="action" data-compare-years="c:${p.NISCODE}">${t('crimeOverYears')}</button><button type="button" class="action" data-close>${t('back')}</button></div>`
       + section('stats', t('statistics'), statsSection(p))
       + section('crime', t('crime'), crimeSection(p))
       + section('transport', t('transportStops'), stopsHtml(stopsOf('communes', p.NISCODE), p.AREA / 1e6, 'arrets_par_borough.csv'))

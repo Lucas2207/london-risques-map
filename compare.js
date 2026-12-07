@@ -6,6 +6,9 @@ let pickTerritory = () => false; // remplacé ici ; appelé par les noms cliquab
 
 (() => {
   const MAX = 4;
+  // Dans le temps : toutes les années de criminalité (2021-2025) tiennent dans le tableau
+  const yearsMax = () => Math.max(MAX, crimeData ? crimeData.annees.length : 0);
+  const crimeYears = () => (crimeData ? [...crimeData.annees] : [BASE_YEAR]);
   const COLORS = ['#d95f02', '#1b9e77', '#7570b3', '#e7298a'];
   const BASE_YEAR = QUARTER_YEAR; // wards et LSOA n'ont que la population de mi-2025
   const SECTOR_YEAR = QUARTER_YEAR;
@@ -100,13 +103,13 @@ let pickTerritory = () => false; // remplacé ici ; appelé par les noms cliquab
   function rows(cols, ref) {
     const all = ref ? [ref, ...cols] : cols;
     const list = [
-      { label: t('inhabitants'), values: all.map((c) => c.territory.popAt(c.year)), digits: 0 },
+      { label: t('inhabitants'), values: all.map((c) => c.territory.popAt(c.year)), digits: 0, trend: true },
       { label: `${t('area')} (km²)`, values: all.map((c) => c.territory.area), digits: 2 },
-      { label: t('density'), values: all.map(densityValue), digits: 0, vs: true },
+      { label: t('density'), values: all.map(densityValue), digits: 0, vs: true, trend: true },
     ];
     if (crimeData && cols.some((c) => !SINGLE.includes(c.territory.type))) {
       list.push({ group: t('crime') });
-      Object.keys(crimeData.indicateurs).forEach((key) => list.push({ label: t(`ind_${key}`), values: all.map((c) => crimeValue(c, key)), crime: true, vs: state.metric !== 'count' }));
+      Object.keys(crimeData.indicateurs).forEach((key) => list.push({ label: t(`ind_${key}`), values: all.map((c) => crimeValue(c, key)), crime: true, vs: state.metric !== 'count', trend: true }));
     }
     // Transports en commun (réseau actuel, indépendant de l'année) : pas pour les IRIS
     if (stopStats && cols.some((c) => c.territory.type !== 'sector')) {
@@ -130,11 +133,17 @@ let pickTerritory = () => false; // remplacé ici ; appelé par les noms cliquab
   const yearSelect = () => select('year', (SINGLE.includes(state.level) && state.mode === 'territories' ? [onlyYear(state.level)] : allYears().reverse()).map((y) => [y, y]), state.year);
 
   // ▲ rouge / ▼ bleue : valeur au-dessus / en dessous de la Région (écart ≥ 1 %, pourcentage au survol)
-  function gapArrow(value, reference) {
-    if (value === null || !reference) return '';
+  function gapArrow(value, reference, against = t('regionAvg')) {
+    if (value === null || value === undefined || !reference) return '';
     const gap = Math.round((value / reference - 1) * 100);
     if (Math.abs(gap) < 1) return '';
-    return `<span class="arrow ${gap > 0 ? 'up' : 'down'}" title="${gap > 0 ? '+' : ''}${number(gap)} % · ${t('regionAvg')}">${gap > 0 ? '▲' : '▼'}</span> `;
+    return `<span class="arrow ${gap > 0 ? 'up' : 'down'}" title="${gap > 0 ? '+' : ''}${number(gap)} % · ${against}">${gap > 0 ? '▲' : '▼'}</span> `;
+  }
+  // Dans le temps : évolution entre la première et la dernière année (en %), colonne ajoutée quand un seul territoire est suivi
+  function change(first, last) {
+    if (first === null || first === undefined || last === null || last === undefined || !first) return '—';
+    const gap = Math.round((last / first - 1) * 100);
+    return `<span class="${gap > 0 ? 'up' : gap < 0 ? 'down' : ''}">${gap > 0 ? '+' : ''}${number(gap)} %</span>`;
   }
 
   function table(cols) {
@@ -144,9 +153,19 @@ let pickTerritory = () => false; // remplacé ici ; appelé par les noms cliquab
     // Colonne de référence : la Région entière (sauf si elle est déjà comparée)
     const ref = state.mode === 'territories' && !cols.some((c) => c.territory.type === 'region') ? { territory: regionTerritory(), year: state.year } : null;
     const refHead = ref ? `<th scope="col" class="ref">${t('regionColumn')}</th>` : '';
+    // Dans le temps : chaque année comparée à la première année du même territoire ; un seul territoire : colonne d'évolution
+    const time = state.mode === 'time';
+    const firstOf = cols.map((c) => cols.findIndex((o) => o.territory.id === c.territory.id));
+    const trend = time && new Set(cols.map((c) => c.territory.id)).size === 1 && cols.length >= 2;
+    const trendHead = trend ? `<th scope="col" class="change">${t('changeColumn')}<br>${cols[0].year}→${cols[cols.length - 1].year}</th>` : '';
+    const arrow = (r, v, i) => {
+      if (time) return r.trend && i !== firstOf[i] ? gapArrow(v, r.values[firstOf[i]], `${t('vsYear')} ${cols[firstOf[i]].year}`) : '';
+      return ref && i > 0 && r.vs ? gapArrow(v, r.values[0]) : '';
+    };
     const body = rows(cols, ref).map((r) => {
-      if (r.group) return `<tr class="group"><th colspan="${cols.length + (ref ? 2 : 1)}">${r.group}${r.plain ? '' : ` ${metricSelect()}`}</th></tr>`;
-      return `<tr><th scope="row">${r.label}</th>${r.values.map((v, i) => `<td${ref && i === 0 ? ' class="ref"' : ''}>${ref && i > 0 && r.vs ? gapArrow(v, r.values[0]) : ''}${show(v, r.crime ? crimeDigits(v) : r.digits)}</td>`).join('')}</tr>`;
+      if (r.group) return `<tr class="group"><th colspan="${cols.length + (ref ? 2 : 1) + (trend ? 1 : 0)}">${r.group}${r.plain ? '' : ` ${metricSelect()}`}</th></tr>`;
+      return `<tr><th scope="row">${r.label}</th>${r.values.map((v, i) => `<td${ref && i === 0 ? ' class="ref"' : ''}>${arrow(r, v, i)}${show(v, r.crime ? crimeDigits(v) : r.digits)}</td>`).join('')}`
+        + `${trend ? `<td class="change">${r.trend ? change(r.values[0], r.values[r.values.length - 1]) : ''}</td>` : ''}</tr>`;
     }).join('');
     const single = cols.some((c) => SINGLE.includes(c.territory.type));
     const sectors = cols.some((c) => c.territory.type === 'sector');
@@ -155,7 +174,7 @@ let pickTerritory = () => false; // remplacé ici ; appelé par les noms cliquab
       sectors ? t('sectorYearOnly') : (single && state.year !== BASE_YEAR ? t('quarterYearOnly') : t('crimeYears')),
       t(sectors ? 'compareCareSectors' : 'compareCare'), crimeData ? t('crimeNote') : '', stopStats ? t('stopsNote') : '', `${t('srcPop')} · ${t('srcQuarters')}${sectors ? ` · ${t('srcSectors')}` : ''} · ${t('srcCrime')}`,
     ].filter(Boolean).map((n) => `<p class="note">${n}</p>`).join('');
-    return `<table class="compare-table"><thead><tr><td></td>${refHead}${head}</tr></thead><tbody>${body}</tbody></table>${notes}`;
+    return `<table class="compare-table"><thead><tr><td></td>${refHead}${head}${trendHead}</tr></thead><tbody>${body}</tbody></table>${notes}`;
   }
 
   // ---- Sélection ---------------------------------------------------------------------------
@@ -212,7 +231,7 @@ let pickTerritory = () => false; // remplacé ici ; appelé par les noms cliquab
   }
 
   function actions(cols) {
-    const ok = cols.length >= 2 && cols.length <= MAX;
+    const ok = cols.length >= 2 && cols.length <= (state.mode === 'time' ? yearsMax() : MAX);
     return `<div class="row actions"><label class="inline"><input type="checkbox" data-highlight${state.highlight ? ' checked' : ''}> ${t('highlightOnMap')}</label>`
       + `<button type="button" class="action" data-side${ok ? '' : ' disabled'}>${t('sideBySide')}</button>`
       + `${state.mode === 'time' ? `<button type="button" class="action" data-region-years>${t('splitOpen')}</button>` : ''}</div>`
@@ -324,6 +343,17 @@ let pickTerritory = () => false; // remplacé ici ; appelé par les noms cliquab
   document.getElementById('compare-open').addEventListener('click', open);
   // Boutons placés dans les fiches de la carte
   document.addEventListener('click', (e) => {
+    // « Criminalité au fil des années » : le borough seul, sur toutes les années de criminalité
+    const years = e.target.closest('[data-compare-years]');
+    if (years) {
+      Object.assign(state, { mode: 'time', scopes: [years.dataset.compareYears], years: crimeYears(), picking: false });
+      message = '';
+      query = '';
+      panel.hidden = false;
+      render();
+      map.closePopup();
+      return;
+    }
     const button = e.target.closest('[data-compare-id]');
     if (!button) return;
     add(button.dataset.compareId);
@@ -344,7 +374,7 @@ let pickTerritory = () => false; // remplacé ici ; appelé par les noms cliquab
     else if (d.mode) {
       state.mode = d.mode;
       state.picking = false;
-      if (d.mode === 'time' && !state.years.length) state.years = [population.annees[0], BASE_YEAR];
+      if (d.mode === 'time' && !state.years.length) state.years = crimeYears();
       render();
     } else if (d.level) {
       if (d.level !== state.level) {
@@ -373,7 +403,7 @@ let pickTerritory = () => false; // remplacé ici ; appelé par les noms cliquab
     else if ('highlight' in el.dataset) state.highlight = el.checked;
     else if (el.dataset.year) {
       const year = Number(el.dataset.year);
-      if (el.checked && state.years.length >= MAX) message = t('yearsPick');
+      if (el.checked && state.years.length >= yearsMax()) message = t('yearsPick');
       else if (el.checked) state.years.push(year);
       else state.years = state.years.filter((y) => y !== year);
     } else return;
@@ -456,7 +486,7 @@ let pickTerritory = () => false; // remplacé ici ; appelé par les noms cliquab
     regionReady.then((r) => {
       region = r;
       const cols = columns();
-      if (cols.length < 2 || cols.length > MAX) return;
+      if (cols.length < 2 || cols.length > (state.mode === 'time' ? yearsMax() : MAX)) return;
       side.hidden = false;
       document.body.classList.add('split-mode');
       map.closePopup();
