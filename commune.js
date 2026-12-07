@@ -21,12 +21,25 @@
       { pane: 'highlight', interactive: false, style: { color: '#f59e0b', weight: 4, fill: false } }).addTo(highlight);
   }
 
+  // City of London : catégories nationales de la City of London Police qui regroupent plusieurs indicateurs de la Met
+  function cityGroups(p, index, valueOf) {
+    const groups = crimeData.city?.groupes;
+    if (p.NISCODE !== 'E09000001' || !groups) return '';
+    const convert = (count) => {
+      if (metric === 'count') return count;
+      if (metric === 'km2') return count / (p.AREA / 1e6);
+      return (count / getPopulation(p.NISCODE, crimeData.annees[index])) * 1000;
+    };
+    const rows = Object.values(groups).map((g) => `<li><span>${g[lang] || g.fr}</span> <b>${show(convert(g.valeurs[index]))}</b></li>`).join('');
+    return `<p class="note"><b>${t('cityCrimeTitle')}</b></p><ul class="indicators city-groups">${rows}</ul><p class="note">${t('cityCrimeNote')}</p>`;
+  }
+
   function crimeSection(p) {
     if (!crimeData) return '';
     const index = crimeData.annees.indexOf(year);
     const valueOf = (key, i) => {
       const count = crimeData.communes[p.NISCODE][key][i];
-      if (metric === 'count') return count;
+      if (count === null || metric === 'count') return count;
       if (metric === 'km2') return count / (p.AREA / 1e6);
       return (count / getPopulation(p.NISCODE, crimeData.annees[i])) * 1000;
     };
@@ -35,7 +48,7 @@
     // Écart à la moyenne régionale (taux pour 1 000 habitants, année choisie)
     const region = regionFigures();
     const vsLine = (key) => {
-      if (metric !== 'rate' || !region || year !== region.crimeYear) return '';
+      if (metric !== 'rate' || !region || year !== region.crimeYear || valueOf(key, index) === null) return '';
       return `<div class="vs-line">${vsRegion(valueOf(key, index), region.rate[key], region.rate[key] < 1 ? 2 : region.rate[key] < 10 ? 1 : 0)}</div>`;
     };
     const rows = Object.keys(crimeData.indicateurs).map((key) => {
@@ -50,7 +63,7 @@
     const factSelect = `<select data-setting="fact" aria-label="${t('addressFactChoice')}"><option value="all">${t('addressAllFacts')}</option>${Object.keys(crimeData.indicateurs).map((key) => `<option value="${key}"${key === factFilter ? ' selected' : ''}>${t(`ind_${key}`)}</option>`).join('')}</select>`;
     return `<div class="row"><select data-setting="year">${options([...crimeData.annees].reverse().map((y) => [y, y]), year)}</select>`
       + `<select data-setting="metric">${options([['rate', t('rate')], ['count', t('count')], ['km2', t('km2')]], metric)}</select></div>`
-      + `${factSelect}<p class="note">${t('crimeHelp')}</p><ul class="indicators">${rows}</ul><p class="note">${t('crimeNote')}</p>`;
+      + `${factSelect}<p class="note">${t('crimeHelp')}</p><ul class="indicators">${rows}</ul>${cityGroups(p, index, valueOf)}<p class="note">${t('crimeNote')}</p>`;
   }
 
   function statsSection(p) {

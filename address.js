@@ -138,7 +138,7 @@
     const line = (label, scope, value) => `<div class="sum"><span>${label} <small>(${scope})</small></span><span>${value}</span></div>`;
     let html = '';
     if (commune && region && crimeData && population) {
-      // Le résumé prend les cambriolages de logement (City of London : pas de chiffre, police distincte)
+      // Le résumé prend les cambriolages de logement (City of London : pas de chiffre séparé, regroupés par sa police)
       const p = commune.properties;
       const count = crimeData.communes[p.NISCODE].cambriolage_habitation[region.crimeIndex];
       const rate = count === null ? null : (count / getPopulation(p.NISCODE, region.crimeYear)) * 1000;

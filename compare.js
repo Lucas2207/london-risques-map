@@ -51,7 +51,7 @@ let pickTerritory = () => false; // remplacé ici ; appelé par les noms cliquab
     id: 'r', type: 'region', name: () => t('regionWhole'), searchNames: [t('regionWhole'), 'London', 'Londres', 'Inner London', ...(avgPc() ? ['Greater London', 'Grand Londres', 'Outer London'] : [])],
     area: refCommunes().reduce((sum, c) => sum + c.properties.AREA / 1e6, 0),
     popAt: (year) => (population.annees.includes(year) ? refCommunes().reduce((sum, c) => sum + getPopulation(c.properties.NISCODE, year), 0) : null),
-    // City of London : absente des chiffres de la Met, écartée aussi de la population
+    // Valeur nulle (City of London pour les indicateurs regroupés par sa police) : écartée aussi de la population
     ratePopAt: (year, indicator) => refCommunes().filter((c) => !indicator || !crimeData.annees.includes(year)
       || crimeData.communes[c.properties.NISCODE][indicator][crimeData.annees.indexOf(year)] !== null)
       .reduce((sum, c) => sum + getPopulation(c.properties.NISCODE, year), 0),

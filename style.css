@@ -61,6 +61,7 @@ select, input[type="search"] { width: 100%; margin: 3px 0; padding: 5px 6px; bor
 .indicators button { display: flex; justify-content: space-between; gap: 8px; width: 100%; text-align: left; padding: 4px 6px; border: 1px solid transparent; border-radius: 6px; background: none; color: var(--text); font: inherit; font-size: 12.5px; cursor: pointer; }
 .indicators button:hover { background: var(--field); }
 .indicators button[aria-pressed="true"] { background: var(--field); border-color: var(--accent); }
+.city-groups li { display: flex; justify-content: space-between; gap: 8px; padding: 4px 6px; font-size: 12.5px; }
 .series { border-collapse: collapse; margin: 6px 0; font-size: 12px; }
 .series td, .series th { padding: 1px 10px 1px 0; text-align: right; }
 

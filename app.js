@@ -318,7 +318,7 @@ function regionFigures() {
   const i = crimeData.annees.length - 1;
   const crimeYear = crimeData.annees[i];
   const rate = {};
-  // City of London : pas dans les chiffres de la Met (sa propre police) : écartée du total comme de la population
+  // Valeur nulle (City of London pour les indicateurs regroupés par sa police) : écartée du total comme de la population
   Object.keys(crimeData.indicateurs).forEach((key) => {
     const counted = ref.filter((c) => crimeData.communes[c.properties.NISCODE][key][i] !== null);
     const residents = counted.reduce((sum, c) => sum + getPopulation(c.properties.NISCODE, crimeYear), 0);

@@ -1,4 +1,4 @@
-// Couche criminalité : colore les boroughs selon les faits enregistrés par la Metropolitan Police (par borough et par mois, London Datastore)
+// Couche criminalité : colore les boroughs selon les faits enregistrés par la Metropolitan Police (London Datastore) et, pour la City of London, par la City of London Police (data.police.uk)
 let crimeData;
 let crimeLayer;
 let crimeReadyResolve;
@@ -21,7 +21,7 @@ const crimeReady = new Promise((resolve) => { crimeReadyResolve = resolve; });
   const regionRate = (yearIndex) => {
     const key = indicatorSelect.value;
     const year = data.annees[yearIndex];
-    // City of London : pas dans les chiffres de la Met, écartée du total et de la population
+    // Valeur nulle (City of London pour les indicateurs regroupés par sa police) : écartée du total et de la population
     const ref = refCommunes().filter((c) => data.communes[c.properties.NISCODE][key][yearIndex] !== null);
     const total = ref.reduce((sum, c) => sum + data.communes[c.properties.NISCODE][key][yearIndex], 0);
     return (total / ref.reduce((sum, c) => sum + getPopulation(c.properties.NISCODE, year), 0)) * 1000;
@@ -78,7 +78,7 @@ const crimeReady = new Promise((resolve) => { crimeReadyResolve = resolve; });
     refreshCommunes();
   }
 
-  // Note sous la couche : la City of London a sa propre police, absente des chiffres de la Met
+  // Note sous la couche : la City of London a sa propre police (catégories nationales, 8 indicateurs seulement)
   const homicideNote = document.getElementById('homicide-note');
   const writeHomicides = () => { homicideNote.textContent = t('homicideNote'); };
   onTerritory(() => { writeHomicides(); if (toggleBox.checked) render(); });
