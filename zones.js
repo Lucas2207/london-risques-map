@@ -3,14 +3,17 @@
   const box = checkbox('show-zones');
   const group = L.layerGroup();
   let data;
-  // Teintes alternées pour distinguer les anneaux voisins, limites violettes en tirets
-  const FILL = ['#7c3aed', '#c4b5fd'];
+  // Comme le plan du métro de TfL : anneaux alternés gris clair (zones impaires) et blancs (zones paires), limites grises fines
+  const FILL = ['#ffffff', '#8a8d91'];
   function draw() {
     group.clearLayers();
     if (!box.checked || !data) { group.remove(); return; }
     L.geoJSON(data, {
       interactive: false,
-      style: (f) => ({ color: '#6d28d9', weight: 2, dashArray: '6 4', fillColor: FILL[f.properties.zone % 2], fillOpacity: 0.08 }),
+      // Thème sombre : limites claires et teintes plus légères, pour ne pas voiler le fond de carte
+      style: (f) => (document.documentElement.dataset.theme === 'dark'
+        ? { color: '#c3c6ca', weight: 2, opacity: 0.9, fillColor: FILL[f.properties.zone % 2], fillOpacity: f.properties.zone % 2 ? 0.2 : 0.04 }
+        : { color: '#5f6368', weight: 2.5, opacity: 0.95, fillColor: FILL[f.properties.zone % 2], fillOpacity: f.properties.zone % 2 ? 0.32 : 0.25 }),
     }).addTo(group);
     data.features.forEach((f) => {
       const [lon, lat] = f.properties.label;
@@ -22,4 +25,5 @@
   getJson('transport/zones.geojson').then((json) => { data = json; draw(); }).catch(console.error);
   box.addEventListener('change', draw);
   onLanguage(draw);
+  new MutationObserver(draw).observe(document.documentElement, { attributeFilter: ['data-theme'] });
 })();
