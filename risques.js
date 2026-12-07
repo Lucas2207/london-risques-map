@@ -12,6 +12,8 @@ const riskApi = {};
   // Anciennes décharges : déchets biodégradables (ménagers, industriels…) ou inertes seulement (clés héritées de Paris)
   const UNDERGROUND = { carriere: ['#8c510a', 'quarries'], gypse: ['#bf812d', 'gypsum'] };
   const PIPES = { gaz: '#1b9e77', hydrocarbures: '#7570b3', chimie: '#d95f02' };
+  // Décharges autorisées : couleur = nature des déchets, remplissage = état du permis
+  const LANDFILL = { dangereux: '#b91c1c', non_inertes: '#9a3412', inertes: '#78716c' };
   const LEVEL = { haut: '#c0392b', bas: '#f59e0b', inconnu: '#7f8c8d' };
   // Périmètre du plan particulier d'intervention (PPI) des centrales françaises de la Manche : rayon publié par Géorisques
   const NUC = { ppi: { color: '#c2410c', weight: 1.4, dashArray: '6 5', fillColor: '#f97316', fillOpacity: 0.15 } };
@@ -19,13 +21,13 @@ const riskApi = {};
   // Couches nationales (cadrage sur le Royaume-Uni) et régionales (cadrage sur ~120 km autour de Londres)
   const NATIONAL = ['chk-seveso', 'chk-seveso-zones', 'chk-nuclear', 'chk-nuclear-zones'];
   const REGIONAL = ['chk-power', 'chk-subs', 'chk-lines', 'chk-water', 'chk-pipelines'];
-  const WIDE = [...NATIONAL, ...REGIONAL, 'chk-quake', 'show-air'];
+  const WIDE = [...NATIONAL, ...REGIONAL, 'chk-quake', 'show-air', 'chk-landfills'];
   // [identifiant de case, groupe, clé du libellé]
   const DEFS = [
     ['chk-flood25', 'naturalRisks', 'flood25'], ['chk-flood100', 'naturalRisks', 'flood100'], ['chk-flood1000', 'naturalRisks', 'flood1000'],
     ['chk-quarries', 'naturalRisks', 'quarries'], ['chk-gypsum', 'naturalRisks', 'gypsum'],
     ['chk-quake', 'naturalRisks', 'quake'],
-    ['chk-seveso', 'industrialRisks', 'seveso'], ['chk-seveso-zones', 'industrialRisks', 'sevesoZones'], ['chk-pipelines', 'industrialRisks', 'pipelines'],
+    ['chk-seveso', 'industrialRisks', 'seveso'], ['chk-landfills', 'industrialRisks', 'activeLandfills'], ['chk-seveso-zones', 'industrialRisks', 'sevesoZones'], ['chk-pipelines', 'industrialRisks', 'pipelines'],
     ['chk-power', 'industrialRisks', 'power'], ['chk-subs', 'industrialRisks', 'subs'], ['chk-lines', 'industrialRisks', 'lines'], ['chk-water', 'industrialRisks', 'waterSites'],
     ['chk-nuclear', 'industrialRisks', 'nuclear'], ['chk-nuclear-zones', 'industrialRisks', 'nuclearZones'],
   ];
@@ -83,6 +85,16 @@ const riskApi = {};
       return L.geoJSON(await load('seveso_zones'), { pane: 'riskAreas',
         style: ({ properties: p }) => ({ color: LEVEL[p.seuil], weight: 1, fillColor: LEVEL[p.seuil], fillOpacity: 0.16 }),
         onEachFeature: ({ properties: p }, layer) => layer.bindTooltip(`${p.nom || 'PPRT'}${p.etat ? ` (${p.etat})` : ''}`, { sticky: true }) });
+    },
+    // Décharges autorisées (Environment Agency) : Grand Londres et abords, quel que soit le territoire choisi
+    async landfills() {
+      return L.geoJSON(await load('decharges_actives'), { pane: 'riskAreas',
+        style: ({ properties: p }) => (p.etat === 'vigueur'
+          ? { color: LANDFILL[p.dechets], weight: 1.6, fillColor: LANDFILL[p.dechets], fillOpacity: 0.5 }
+          : { color: LANDFILL[p.dechets], weight: 1.2, dashArray: '3 3', fillColor: LANDFILL[p.dechets], fillOpacity: 0.12 }),
+        onEachFeature: ({ properties: p }, layer) => layer.bindTooltip(() => p.nom, { sticky: true })
+          .bindPopup(() => `<b>${p.nom}</b><br>${t(`lf_${p.dechets}`)}<br>${t(`lf_${p.etat}`)}${p.lieu ? ` – ${p.lieu}` : ''}<br>`
+            + `${row(t('operator'), p.exploitant)}${row(t('lfPermit'), p.permis ? `${p.permis}${p.depuis ? ` (${p.depuis})` : ''}` : '')}${row(t('lfType'), p.type)}${km(p)}`, { maxWidth: 320 }) });
     },
     // Anciennes décharges (Environment Agency)
     async quarries() { return underground('carriere'); },
@@ -185,6 +197,9 @@ const riskApi = {};
       on('chk-seveso') ? dot(LEVEL.haut, t('seuil_haut')) + dot(LEVEL.bas, t('seuil_bas')) : '',
       ...Object.entries(UNDERGROUND).filter(([, [, key]]) => on(`chk-${key}`)).map(([, [color, key]]) => dot(color, t(key), 'fill')),
       on('chk-quarries') || on('chk-gypsum') ? dot(MIXED, t('undergroundMixed'), 'fill') : '',
+      on('chk-landfills') ? Object.entries(LANDFILL).map(([k, color]) => dot(color, t(`lf_${k}`), 'fill')).join('')
+        + `<div><i class="swatch fill" style="background:rgba(120,113,108,.5);border:1.6px solid #78716c"></i><span>${t('lf_vigueur')}</span></div>`
+        + `<div><i class="swatch fill" style="background:rgba(120,113,108,.12);border:1.4px dashed #78716c"></i><span>${t('lf_fermeture')}</span></div>` : '',
       on('chk-seveso-zones') ? dot('rgba(192,57,43,.2)', t('sevesoZones'), 'fill') : '',
       on('chk-pipelines') ? Object.entries(PIPES).map(([k, color]) => `<div><i class="swatch line" style="background:${color}"></i><span>${t(`pipe_${k}`)}</span></div>`).join('') : '',
       on('chk-power') ? sym('power', '⚡︎', t('power')) : '',
@@ -205,12 +220,13 @@ const riskApi = {};
   const count = (name, geometry, test) => (data[name] || []).filter((f) => inGeometry(f.geometry.coordinates, geometry) && test(f.properties)).length;
   riskApi.sectionHtml = (commune) => {
     const geometry = (commune.layer ? commune.layer.feature : commune).geometry;
-    load('seveso_sites').then(() => load('electricite')).then(() => load('sous_sol')).then(() => { if (!riskApi.counted) { riskApi.counted = true; document.dispatchEvent(new Event('risks-changed')); } });
+    load('seveso_sites').then(() => load('electricite')).then(() => load('sous_sol')).then(() => load('decharges_actives')).then(() => { if (!riskApi.counted) { riskApi.counted = true; document.dispatchEvent(new Event('risks-changed')); } });
     const box = ([id, , label]) => `<label><input type="checkbox" data-risk="${id}"${checkbox(id).checked ? ' checked' : ''}> ${t(label)}</label>`;
     const here = data.seveso_sites && data.electricite
       ? `<p class="note">${t('sevesoIn')} : ${count('seveso_sites', geometry, () => true)} · ${t('subs')} : ${count('electricite', geometry, (p) => p.kind === 'poste')}`
         + ` · ${t('power')} : ${count('electricite', geometry, (p) => p.kind === 'centrale')}`
-        + ` · ${t('quarries')} / ${t('gypsum')} : ${(data.sous_sol || []).some((f) => intersects(f.geometry, geometry)) ? '✓' : '—'}</p>` : '';
+        + ` · ${t('quarries')} / ${t('gypsum')} : ${(data.sous_sol || []).some((f) => intersects(f.geometry, geometry)) ? '✓' : '—'}`
+        + `${data.decharges_actives ? ` · ${t('lfIn')} : ${data.decharges_actives.filter((f) => intersects(f.geometry, geometry)).length}` : ''}</p>` : '';
     return `<p class="note">${t('riskScope')}</p>${here}<h4>${t('naturalRisks')}</h4>${DEFS.filter((d) => d[1] === 'naturalRisks').map(box).join('')}`
       + `<h4>${t('industrialRisks')}</h4>${DEFS.filter((d) => d[1] === 'industrialRisks').map(box).join('')}`;
   };
