@@ -27,7 +27,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; font-family: system-ui, 
 .lang-switch button[aria-pressed="true"] { background: #1f2a37; border-color: #1f2a37; color: #fff; }
 :root[data-theme="dark"] .lang-switch button[aria-pressed="true"] { background: #ececf1; border-color: #ececf1; color: #17171c; }
 .action, #reset { padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--field); color: var(--accent); font-size: 12px; cursor: pointer; }
-#reset { color: var(--text); white-space: nowrap; }
+#reset { display: block; width: 100%; margin: 0 0 8px; color: var(--text); white-space: nowrap; }
+#theme-toggle { flex: none; }
 details { border-top: 1px solid var(--line); padding: 6px 0; margin-top: 6px; }
 summary { cursor: pointer; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 label { display: block; font-size: 13px; margin: 5px 0; }
