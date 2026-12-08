@@ -154,7 +154,11 @@ select, input[type="search"] { width: 100%; margin: 3px 0; padding: 5px 6px; bor
   .mobile-info .leaflet-popup-content { margin: 0; width: auto !important; }
   .mobile-info-close { position: sticky; top: 0; float: right; margin-right: -30px; width: 28px; height: 28px; border: 1px solid var(--line); border-radius: 6px; background: var(--field); color: var(--text); font-size: 16px; cursor: pointer; }
   #map .leaflet-popup { display: none; }
-  .compare-panel { left: 8px; right: 8px; top: 8px; width: auto; }
+  /* Comparaison : section sous la carte, comme les fiches ; un peu plus haute pour le tableau */
+  body:has(#compare:not([hidden])) #map { bottom: 52%; }
+  .compare-panel { left: 0; right: 0; top: auto; bottom: 0; width: auto; height: 52%; border-radius: 0; border-width: 1px 0 0;
+    box-shadow: 0 -2px 8px rgba(0,0,0,.15); background: #fff; backdrop-filter: none; }
+  :root[data-theme="dark"] .compare-panel { background: #1e1e25; }
   .legend { max-width: 200px; font-size: 10.5px; }
 }
 
