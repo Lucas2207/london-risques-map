@@ -56,6 +56,9 @@ const regionReady = getJson('region.geojson');
 const contactsReady = getJson('zones_police_contacts.json');
 let contacts;
 contactsReady.then((data) => { contacts = data; }).catch(console.error);
+// Équipe de police de quartier de chaque ward de la Met (page et e-mail, data.police.uk) : scripts/fetch_police_quartiers.py
+let wardTeams;
+getJson('police_quartiers.json').then((data) => { wardTeams = data.quartiers; }).catch(console.error);
 
 // Commune sélectionnée (code INS) : voir commune.js
 let selectedCommune = null;
@@ -113,11 +116,14 @@ function quartersOverlapping(niscode) {
 }
 
 // Commandement de police (Basic Command Unit de la Met, ou City of London Police) : numéro non urgent (101) et urgences (999, 112)
-function policeHtml(zoneCode) {
+function policeHtml(zoneCode, wardCode) {
   const zone = contacts?.zones[zoneCode];
   if (!zone) return `${t('policeZone')} ${zoneCode}`;
-  const note = zone.telephone === '101' ? ` <small>(${t('phoneNote')})</small>` : '';
-  return `${zone.nom[lang]}<br>${zone.adresse ? `${zone.adresse}<br>` : ''}${t('phone')} : <a href="tel:${zone.telephone.replace(/\s/g, '')}">${zone.telephone}</a>${note}<br>`
+  const team = wardCode && wardTeams?.[wardCode];
+  const teamLine = team ? `${t('wardTeam')} : ${[team[0] && `<a href="${team[0]}" target="_blank" rel="noopener">${t('wardTeamPage')}</a>`,
+    team[1] && `<a href="mailto:${encodeURIComponent(team[1]).replace('%40', '@')}" title="${team[1]}">${t('wardTeamEmail')}</a>`].filter(Boolean).join(' · ')}<br>` : '';
+  return `${t('policeLabel')} : ${zone.nom[lang]}<br>${zone.adresse ? `${zone.adresse}<br>` : ''}${teamLine}`
+    + `${t('phone')} : <a href="tel:${zone.telephone.replace(/\s/g, '')}">${zone.telephone}</a><br>`
     + `${t('emergency')} : <a href="tel:${contacts.urgence}">${contacts.urgence}</a> · <a href="tel:${contacts.urgence_eu}">${contacts.urgence_eu}</a>`;
 }
 
@@ -126,10 +132,10 @@ function quarterPopup(p) {
   const commune = communes.find((c) => c.properties.NISCODE === communeOfQuarter(p));
   const value = (v) => (v === null || v === undefined ? t('notShown') : number(Math.round(v)));
   const figures = `${t('inhabitants')} (${QUARTER_YEAR}) : ${value(p.population)}${p.estimation ? '*' : ''}<br>${t('density')} : ${value(p.densite)}<br>`;
-  return `<b>${quarterName(p)}</b><br>${commune ? `${communeName(commune.properties)}<br>` : ''}${figures}`
+  return `<b>${quarterName(p)}</b><br>${commune ? `${t('commune')} : ${communeName(commune.properties)}<br>` : ''}${figures}`
     + `${t('area')} : ${number(p.superficie, 2)} km²<br>`
     + `${stopsOf('quartiers', String(p.code)) ? `${stopsLine(stopsOf('quartiers', String(p.code)))}<br>` : ''}`
-    + `${commune ? `${policeHtml(commune.properties.POLICEZONE)}<br>` : ''}<small>${t('srcQuarters')}</small><br>`
+    + `${commune ? `${policeHtml(commune.properties.POLICEZONE, String(p.code))}<br>` : ''}<small>${t('srcQuarters')}</small><br>`
     + `<div class="row">${compareButton(`q:${p.code}`)}`
     + `${commune ? `<button type="button" class="action" data-commune="${commune.properties.NISCODE}">${t('zoomCommune')}</button>` : ''}</div>`;
 }
@@ -395,5 +401,7 @@ function stopsHtml(s, km2, csvFile) {
     + `<p class="note">${t('stopsMethod')} <a href="${analysesUrl(csvFile)}" target="_blank" rel="noopener">${t('stopsCsv')}</a></p>`;
 }
 // Une ligne pour la fenêtre d'un quartier ou d'une adresse
-const stopsLine = (s) => (s ? `${t('stopsAll')} : ${number(s.total)} (${[['metro', 'stopsMetro'], ['rer', 'stopsRer'], ['transilien', 'stopsTransilien'], ['tram', 'stopsTram'], ['bus', 'stopsBus']]
-  .filter(([k]) => s[k]).map(([k, key]) => `${t(key).toLowerCase()} ${number(s[k])}`).join(', ')})` : '');
+// « Transport stops : 13 (Underground and DLR stations 1, bus stops 13) » ; en anglais, majuscule gardée pour les noms propres
+const stopKind = (key) => (lang === 'fr' || ['stopsBus', 'stopsTram'].includes(key) ? t(key).charAt(0).toLowerCase() + t(key).slice(1) : t(key));
+const stopsLine = (s) => (s ? `${t('stopsTransport')} : ${number(s.total)} (${[['metro', 'stopsMetro'], ['rer', 'stopsRer'], ['transilien', 'stopsTransilien'], ['tram', 'stopsTram'], ['bus', 'stopsBus']]
+  .filter(([k]) => s[k]).map(([k, key]) => `${stopKind(key)} ${number(s[k])}`).join(', ')})` : '');
