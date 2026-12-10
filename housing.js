@@ -41,24 +41,34 @@ const HOUSING = (() => {
     rooms: (d) => mean(d.pi, [1, 2, 3, 4, 5, 6, 7, 8, 9]),
     pre1919: (d) => pct(d.ve[0] + d.ve[1], known(d)),
     since2000: (d) => pct(d.ve[5] + d.ve[6], known(d)),
+    // Jardins (ONS d'après Ordnance Survey, 2020) : j = [maisons, avec jardin, surface (m²), appartements, avec espace extérieur]
+    garden: (d) => (d.j ? pct(d.j[1] + d.j[4], d.j[0] + d.j[3]) : null),
+    gardenHouses: (d) => (d.j ? pct(d.j[1], d.j[0]) : null),
+    gardenFlats: (d) => (d.j ? pct(d.j[4], d.j[3]) : null),
+    gardenSize: (d) => (d.j && d.j[1] ? d.j[2] / d.j[1] : null),
   };
 })();
 // Indicateurs de la couche et du comparateur : [clé, libellé, unité]
 const HOUSING_INDICATORS = [['flats', 'hFlatsPct', '%'], ['houses', 'hHousesPct', '%'], ['owned', 'hOwnedPct', '%'], ['social', 'hSocialPct', '%'],
   ['council', 'hCouncilPct', '%'], ['association', 'hAssociationPct', '%'], ['private', 'hPrivatePct', '%'], ['beds', 'hBedsAvg', ''],
-  ['pre1919', 'hPre1919', '%'], ['since2000', 'hSince2000', '%']];
+  ['pre1919', 'hPre1919', '%'], ['since2000', 'hSince2000', '%'], ['garden', 'hGardenPct', '%'], ['gardenFlats', 'hGardenFlatsPct', '%'],
+  ['gardenSize', 'hGardenSize', 'm²']];
+const HOUSING_YEARS = (key) => (['garden', 'gardenHouses', 'gardenFlats', 'gardenSize'].includes(key) ? 2020
+  : ['flats', 'houses', 'beds', 'pre1919', 'since2000'].includes(key) ? 2025 : 2021);
+// « 254 m² (2 734 sq ft) »
+const housingArea = (m2) => (m2 === null || m2 === undefined ? '—' : `${number(Math.round(m2))} m² <small>(${number(Math.round(m2 * 10.7639))} sq ft)</small>`);
 
 // « 64 % (5 120) ▲ +18 pts · Grand Londres : 46 % »
 const housingPct = (v) => (v === null ? '—' : `${number(v, v < 10 ? 1 : 0)} %`);
 // Écart calculé sur les valeurs affichées (arrondies), pour que « 24 % · moyenne 23 % » donne bien +1 pt
 function housingGap(v, ref, unit = '%') {
   if (v === null || ref === null || ref === undefined) return '';
-  const shown = (x) => Number(x.toFixed(unit === '%' && x >= 10 ? 0 : 1));
+  const shown = (x) => Number(x.toFixed((unit === '%' && x >= 10) || unit === 'm²' ? 0 : 1));
   const gap = Number((shown(v) - shown(ref)).toFixed(1));
   const side = gap > 0 ? 'up' : gap < 0 ? 'down' : 'eq';
   const arrow = gap > 0 ? '▲' : gap < 0 ? '▼' : '=';
   return `<span class="vs"><span class="arrow ${side}">${arrow}</span> ${gap > 0 ? '+' : ''}${number(gap, 1)}${unit === '%' ? ` ${t(Math.abs(gap) > 1 ? 'hPts' : 'hPt')}` : ''}`
-    + ` · ${t('regionAvg')} : ${unit === '%' ? housingPct(ref) : number(ref, 1)}</span>`;
+    + `${unit === 'm²' ? ' m²' : ''} · ${t('regionAvg')} : ${unit === '%' ? housingPct(ref) : unit === 'm²' ? `${number(Math.round(ref))} m²` : number(ref, 1)}</span>`;
 }
 
 // Fiche de borough (complète) ; wards : même contenu, chiffres estimés
@@ -96,6 +106,13 @@ function housingSectionHtml(d, kind) {
     + (d.occ[6] ? line(t('hFree'), share(d.occ[6], households)) : '')
     + line(t('hRoomsAvg'), withGap('rooms', number(H.rooms(d), 1), ''))
     + '</dl>'
+    + (d.j ? `<p class="sub">${t('hGardens')}</p><dl class="facts">`
+      + line(t('hGardenAll'), withGap('garden', housingPct(H.garden(d))))
+      + line(t('hGardenHouses'), withGap('gardenHouses', housingPct(H.gardenHouses(d))))
+      + line(t('hGardenFlats'), withGap('gardenFlats', housingPct(H.gardenFlats(d))))
+      + line(t('hGardenSizeAvg'), withGap('gardenSize', housingArea(H.gardenSize(d)), 'm²'))
+      + (d.jm ? line(t('hGardenSizeMedian'), housingArea(d.jm)) : '')
+      + `</dl><p class="note">${t('hGardenNote')}</p>` : '')
     + (kind === 'quartiers' ? `<p class="note">${t('hWardNote')}</p>` : '')
     + `<p class="note">${t('hNote')}</p>`;
 }
@@ -106,7 +123,8 @@ function housingLinesHtml(d) {
   const H = HOUSING;
   return `${t('hDwellings')} : ${number(H.dwellings(d))} (${t('hFlats').toLowerCase()} ${housingPct(H.flats(d))}, ${t('hHouses').toLowerCase()} ${housingPct(H.houses(d))})<br>`
     + `${t('hTenureShort')} : ${t('hOwned').toLowerCase()} ${housingPct(H.owned(d))}, ${t('hSocial').toLowerCase()} ${housingPct(H.social(d))}, ${t('hPrivate').toLowerCase()} ${housingPct(H.private(d))}<br>`
-    + `${t('hBedsAvg')} : ${number(H.beds(d), 1)} · ${t('hPre1919Short')} : ${housingPct(H.pre1919(d))}<br>`;
+    + `${t('hBedsAvg')} : ${number(H.beds(d), 1)} · ${t('hPre1919Short')} : ${housingPct(H.pre1919(d))}<br>`
+    + (d.j ? `${t('hGardenShort')} : ${housingPct(H.garden(d))} (${t('hHouses').toLowerCase()} ${housingPct(H.gardenHouses(d))}, ${t('hFlats').toLowerCase()} ${housingPct(H.gardenFlats(d))})<br>` : '');
 }
 
 // Couche : un indicateur par borough, ward ou LSOA
@@ -115,7 +133,7 @@ function housingLinesHtml(d) {
   const options = document.getElementById('housing-options');
   const indicatorSelect = document.getElementById('housing-indicator');
   const levelSelect = document.getElementById('housing-level');
-  const COLORS = ['#fff5eb', '#fee6ce', '#fdd0a2', '#fdae6b', '#fd8d3c', '#e6550d', '#a63603'];
+  const COLORS = ['#fde3c8', '#fdcc9a', '#fdb170', '#fb924a', '#f0712b', '#d95314', '#a63603'];
   map.createPane('housing').style.zIndex = 394;
   let layer;
   let outlines;
@@ -150,19 +168,20 @@ function housingLinesHtml(d) {
     const values = features.map(valueOf).filter((v) => v !== null).sort((a, b) => a - b);
     const limits = Array.from({ length: COLORS.length - 1 }, (_, i) => values[Math.floor(((i + 1) / COLORS.length) * (values.length - 1))]);
     const colorOf = (v) => (v === null ? '#d1d5db' : COLORS[limits.filter((l) => v > l).length]);
-    const format = (v) => (unit === '%' ? housingPct(v) : number(v, 1));
+    const format = (v) => (unit === '%' ? housingPct(v) : unit === 'm²' ? `${number(Math.round(v))} m²` : number(v, 1));
     const nameOf = (f) => (level === 'communes' ? communeName(f.properties) : level === 'quartiers' ? quarterName(f.properties) : f.properties.nom[lang] || f.properties.nom.fr);
     remove();
     layer = L.geoJSON({ type: 'FeatureCollection', features }, {
       pane: 'housing',
-      style: (f) => ({ color: '#fff', weight: level === 'communes' ? 1 : 0.6, fillOpacity: 0.78, fillColor: colorOf(valueOf(f)) }),
+      // Couleurs fondues avec le fond (style.css, mix-blend-mode) : rues et noms restent lisibles
+      style: (f) => ({ color: '#fff', weight: level === 'communes' ? 1 : 0.5, opacity: 0.6, fillOpacity: 0.75, fillColor: colorOf(valueOf(f)) }),
       onEachFeature: (f, l) => l.bindTooltip(() => `<b>${nameOf(f)}</b><br>${t(label)} : ${format(valueOf(f))}`, { sticky: true }),
     }).addTo(map);
     if (level !== 'communes') {
       outlines = L.geoJSON(communesLayer.toGeoJSON(), { pane: 'housing', interactive: false, style: { color: '#111827', weight: 1.6, fill: false } }).addTo(map);
     }
     const bounds = [values[0], ...limits, values[values.length - 1]];
-    mapLegend.setTheme(`${t(label)}<br>${t(`hLevel_${level}`)}, ${['flats', 'houses', 'beds', 'pre1919', 'since2000'].includes(key) ? 2025 : 2021}`,
+    mapLegend.setTheme(`${t(label)}<br>${t(`hLevel_${level}`)}, ${HOUSING_YEARS(key)}`,
       COLORS.map((color, i) => [color, `${format(bounds[i])} – ${format(bounds[i + 1])}`]));
   }
 

@@ -131,7 +131,7 @@ let pickTerritory = () => false; // remplacé ici ; appelé par les noms cliquab
       const value = (c, key) => { const d = c.territory.housing?.(); return d ? HOUSING[key](d) : null; };
       list.push({ group: t('housing'), plain: true });
       list.push({ label: t('hDwellings'), values: all.map((c) => value(c, 'dwellings')), digits: 0 });
-      HOUSING_INDICATORS.forEach(([key, label, unit]) => list.push({ label: t(label), values: all.map((c) => value(c, key)), digits: unit === '%' ? 0 : 1, vs: true }));
+      HOUSING_INDICATORS.forEach(([key, label, unit]) => list.push({ label: t(label), values: all.map((c) => value(c, key)), digits: unit === '' ? 1 : 0, vs: true }));
     }
     return list;
   }

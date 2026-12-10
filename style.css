@@ -139,6 +139,9 @@ select, input[type="search"] { width: 100%; margin: 3px 0; padding: 5px 6px; bor
 :root[data-theme="dark"] .map-label.airport .label-inner, #map.satellite .map-label.airport .label-inner { color: #ffb4ab; }
 :root[data-theme="dark"] .map-label.station .label-inner, #map.satellite .map-label.station .label-inner { color: #b9d6ff; }
 .swatch.transport { border-top: 3px solid; }
+/* Couche logement : couleurs multipliées avec le fond (rues et noms visibles) ; thème sombre : simple transparence */
+.leaflet-housing-pane { mix-blend-mode: multiply; }
+:root[data-theme="dark"] .leaflet-housing-pane { mix-blend-mode: normal; opacity: .62; }
 .swatch.transport.multi { border: 0; height: 3px; background: linear-gradient(90deg, #b5378c 0 33%, #f08a00 33% 66%, #2a7fb8 66%); }
 .swatch.hub-key { height: auto; font-size: 12px; text-align: center; }
 
