@@ -135,6 +135,7 @@ function quarterPopup(p) {
   return `<b>${quarterName(p)}</b><br>${commune ? `${t('commune')} : ${communeName(commune.properties)}<br>` : ''}${figures}`
     + `${t('area')} : ${number(p.superficie, 2)} km²<br>`
     + `${stopsOf('quartiers', String(p.code)) ? `${stopsLine(stopsOf('quartiers', String(p.code)))}<br>` : ''}`
+    + `${typeof housingOf === 'function' && housingOf('quartiers', String(p.code)) ? `${housingLinesHtml(housingOf('quartiers', String(p.code)))}<small>${t('hWardNote')}</small><br>` : ''}`
     + `${commune ? `${policeHtml(commune.properties.POLICEZONE, String(p.code))}<br>` : ''}<small>${t('srcQuarters')}</small><br>`
     + `<div class="row">${compareButton(`q:${p.code}`)}`
     + `${commune ? `<button type="button" class="action" data-commune="${commune.properties.NISCODE}">${t('zoomCommune')}</button>` : ''}</div>`;

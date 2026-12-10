@@ -33,13 +33,14 @@ let pickTerritory = () => false; // remplacé ici ; appelé par les noms cliquab
     ratePopAt: (year) => getPopulation(p.NISCODE, year),
     crimeAt: (indicator, year) => (crimeData.annees.includes(year) ? crimeData.communes[p.NISCODE][indicator][crimeData.annees.indexOf(year)] : null),
     stops: () => stopsOf('communes', p.NISCODE),
+    housing: () => housingOf('communes', p.NISCODE),
   });
   const quarterTerritory = (feature) => {
     const p = feature.properties;
     return {
       id: `q:${p.code}`, type: 'quarter', code: p.code, name: () => quarterName(p), feature: () => feature, commune: communeOfQuarter(p),
       searchNames: Object.values(p.noms), area: p.superficie, popAt: (year) => (year === BASE_YEAR ? p.population : null), density: p.densite,
-      crimeAt: () => null, stops: () => stopsOf('quartiers', String(p.code)),
+      crimeAt: () => null, stops: () => stopsOf('quartiers', String(p.code)), housing: () => housingOf('quartiers', String(p.code)),
     };
   };
   const sectorTerritory = (feature) => {
@@ -47,7 +48,7 @@ let pickTerritory = () => false; // remplacé ici ; appelé par les noms cliquab
     return {
       id: `s:${p.code}`, type: 'sector', code: p.code, name: () => p.nom[lang] || p.nom.fr, feature: () => feature, commune: p.commune,
       searchNames: [p.nom.fr, p.code], area: p.superficie, popAt: (year) => (year === SECTOR_YEAR ? p.population : null), density: p.densite,
-      crimeAt: () => null, stops: () => null,
+      crimeAt: () => null, stops: () => null, housing: () => housingOf('secteurs', p.code),
     };
   };
   const regionTerritory = () => ({
@@ -62,6 +63,7 @@ let pickTerritory = () => false; // remplacé ici ; appelé par les noms cliquab
       ? refCommunes().reduce((sum, c) => sum + (crimeData.communes[c.properties.NISCODE][indicator][crimeData.annees.indexOf(year)] || 0), 0) : null),
     // Ensemble : chaque station une fois (pas la somme des communes)
     stops: () => regionStops(),
+    housing: () => housingRef(),
   });
   const territoriesOf = (type) => {
     if (type === 'commune') return communes.map(communeTerritory);
@@ -123,6 +125,14 @@ let pickTerritory = () => false; // remplacé ici ; appelé par les noms cliquab
       list.push({ label: t('stopsLines'), values: all.map((c) => stop(c, 'lignes')), digits: 0 });
       list.push({ label: t('stopsPerKm2'), values: all.map((c) => (stop(c, 'total') === null ? null : stop(c, 'total') / c.territory.area)), digits: 1, vs: true });
     }
+    // Logement (VOA 2025, recensement 2021) : même valeur quelle que soit l'année ; wards estimés à partir des LSOA
+    if (housingData && state.mode === 'territories') {
+      if (cols.some((c) => c.territory.type === 'sector')) housingSectorsReady();
+      const value = (c, key) => { const d = c.territory.housing?.(); return d ? HOUSING[key](d) : null; };
+      list.push({ group: t('housing'), plain: true });
+      list.push({ label: t('hDwellings'), values: all.map((c) => value(c, 'dwellings')), digits: 0 });
+      HOUSING_INDICATORS.forEach(([key, label, unit]) => list.push({ label: t(label), values: all.map((c) => value(c, key)), digits: unit === '%' ? 0 : 1, vs: true }));
+    }
     return list;
   }
 
@@ -172,7 +182,7 @@ let pickTerritory = () => false; // remplacé ici ; appelé par les noms cliquab
     const notes = [
       single ? t('noQuarterCrime') : '',
       sectors ? t('sectorYearOnly') : (single && state.year !== BASE_YEAR ? t('quarterYearOnly') : t('crimeYears')),
-      t(sectors ? 'compareCareSectors' : 'compareCare'), crimeData ? t('crimeNote') : '', stopStats ? t('stopsNote') : '', `${t('srcPop')} · ${t('srcQuarters')}${sectors ? ` · ${t('srcSectors')}` : ''} · ${t('srcCrime')}`,
+      t(sectors ? 'compareCareSectors' : 'compareCare'), crimeData ? t('crimeNote') : '', stopStats ? t('stopsNote') : '', housingData && state.mode === 'territories' ? `${t('hNote')}${cols.some((c) => c.territory.type === 'quarter') ? ` ${t('hWardNote')}` : ''}` : '', `${t('srcPop')} · ${t('srcQuarters')}${sectors ? ` · ${t('srcSectors')}` : ''} · ${t('srcCrime')}`,
     ].filter(Boolean).map((n) => `<p class="note">${n}</p>`).join('');
     return `<table class="compare-table"><thead><tr><td></td>${refHead}${head}${trendHead}</tr></thead><tbody>${body}</tbody></table>${notes}`;
   }
@@ -516,6 +526,7 @@ let pickTerritory = () => false; // remplacé ici ; appelé par les noms cliquab
 
   onLanguage(() => { if (!side.hidden) buildSide(); render(); });
   onAverage(() => { if (!side.hidden) buildSide(); render(); });
+  document.addEventListener('housing-ready', () => { if (!panel.hidden) render(); });
   // Petite couronne retirée : ses communes et IRIS quittent la comparaison ; les totaux « ensemble » changent de territoire
   onTerritory(() => {
     state.chosen = state.chosen.filter((id) => typeOf(id) === 'region' || typeOf(id) === 'quarter' || find(id));
