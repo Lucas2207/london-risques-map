@@ -372,8 +372,8 @@ const STRINGS = {
   back_pc: ["Retour au Grand Londres","Back to Greater London"],
   loading: ["Chargement…", "Loading…"],
   housing: ["Logement", "Housing"],
-  hLayer: ["Logement : type, statut d’occupation, âge, jardins", "Housing: type, tenure, age, gardens"],
-  hLayerNote: ["Logements : Valuation Office Agency, 31 mars 2025 (tous les logements). Statut d’occupation : recensement de 2021 (ménages). Jardins : Ordnance Survey (2020). Wards : estimations à partir des LSOA. Une seule couche colore la carte à la fois (population, criminalité ou logement).", "Homes: Valuation Office Agency, 31 March 2025 (all homes). Tenure: 2021 Census (households). Gardens: Ordnance Survey (2020). Wards: estimated from LSOAs. Only one layer colours the map at a time (population, crime or housing)."],
+  hLayer: ["Logement : type, statut, âge, surface, jardins, énergie", "Housing: type, tenure, age, floor area, gardens, energy"],
+  hLayerNote: ["Logements : Valuation Office Agency, 31 mars 2025 (tous les logements). Statut d’occupation : recensement de 2021 (ménages). Jardins : Ordnance Survey (2020). Surface et classe énergétique : certificats de performance énergétique (2008-2026). Wards : estimations à partir des LSOA. Une seule couche colore la carte à la fois (population, criminalité ou logement).", "Homes: Valuation Office Agency, 31 March 2025 (all homes). Tenure: 2021 Census (households). Gardens: Ordnance Survey (2020). Floor area and energy rating: energy performance certificates (2008–2026). Wards: estimated from LSOAs. Only one layer colours the map at a time (population, crime or housing)."],
   hIndicator: ["Indicateur de logement", "Housing indicator"],
   hLevel: ["Découpage", "Area level"],
   hLevel_communes: ["Par borough", "By borough"],
@@ -400,6 +400,25 @@ const STRINGS = {
   hGardenSizeMedian: ["Jardin des maisons, surface médiane", "House gardens, median size"],
   hGardenShort: ["Jardin (2020)", "Garden (2020)"],
   hGardenNote: ["Jardins : ONS, d’après les données d’Ordnance Survey (avril 2020, © Crown copyright and database rights 2020 OS 100019153). Pour un appartement, le jardin peut être privé ou partagé avec d’autres logements ; balcons et terrasses ne figurent pas dans ces données. LSOA : chiffres de leur MSOA (quartier d’environ 8 000 habitants) ; wards : estimation.", "Gardens: ONS, from Ordnance Survey data (April 2020, © Crown copyright and database rights 2020 OS 100019153). For a flat, the garden may be private or shared with other homes; balconies and terraces are not in this data. LSOAs: figures of their MSOA (an area of about 8,000 people); wards: estimated."],
+  hFloorMedian: ["Surface habitable médiane (m²)", "Median floor area (m²)"],
+  hFloorFlats: ["Surface médiane des appartements (m²)", "Median flat floor area (m²)"],
+  hFloorHouses: ["Surface médiane des maisons (m²)", "Median house floor area (m²)"],
+  hRatingAC: ["Classe énergétique A à C (%)", "Energy rating A to C (%)"],
+  hRatingEG: ["Classe énergétique E à G (%)", "Energy rating E to G (%)"],
+  hEpcYears: ["certificats 2008-2026", "certificates 2008–2026"],
+  hEpc: ["Surface et classe énergétique (certificats de performance énergétique, 2008-2026)", "Floor area and energy rating (energy performance certificates, 2008–2026)"],
+  hEpcCount: ["Logements avec un certificat", "Homes with a certificate"],
+  hEpcOfHomes: ["des logements", "of homes"],
+  hFloorMedianShort: ["Surface habitable médiane", "Median floor area"],
+  hFloorFlatsShort: ["Appartements, surface médiane", "Flats, median floor area"],
+  hFloorHousesShort: ["Maisons, surface médiane", "Houses, median floor area"],
+  hFloorMeanShort: ["Surface habitable moyenne", "Average floor area"],
+  hRatingACShort: ["Classe A à C", "Rated A to C"],
+  hRatingEGShort: ["Classe E à G", "Rated E to G"],
+  hRatingACPopup: ["classe A à C","rated A to C"],
+  hRating: ["Classe", "Rating"],
+  hFloorShort: ["Surface médiane", "Median floor area"],
+  hEpcNote: ["Certificats de performance énergétique (MHCLG, Open Government Licence) : dernier certificat de chaque logement, placé par son code postal. Seuls les logements vendus, loués ou construits depuis 2008 en ont un : l’échantillon penche vers les logements qui ont changé de mains. Certains appartements de maisons divisées indiquent la surface de tout l’immeuble. Surface : intérieure, murs extérieurs exclus.", "Energy performance certificates (MHCLG, Open Government Licence): latest certificate of each home, placed by its postcode. Only homes sold, let or built since 2008 have one, so the sample leans towards homes that changed hands. Some flats in converted houses record the whole building’s area. Floor area: internal, excluding external walls."],
   hPt: ["pt","pt"],
   hPre1919Short: ["construits avant 1919","built before 1919"],
   hPts: ["pts", "pts"],
@@ -438,7 +457,7 @@ const STRINGS = {
   hFree: ["Logés gratuitement", "Rent free"],
   hRoomsAvg: ["Pièces par logement (moyenne, 2021)", "Rooms per home (average, 2021)"],
   hWardNote: ["Ward : estimation à partir des LSOA (ni le recensement ni la VOA ne publient ces chiffres par ward) ; jardins : à partir des MSOA.", "Ward: estimated from LSOAs (neither the census nor the VOA publishes these figures by ward); gardens: from MSOAs."],
-  hNote: ["Logements : Valuation Office Agency, parc au 31 mars 2025 (tous les logements, vides compris ; comptes arrondis à la dizaine). Statut d’occupation et pièces : recensement de 2021 (ménages, c’est-à-dire logements occupés). Surface habitable : pas encore sur la carte.", "Homes: Valuation Office Agency, stock at 31 March 2025 (all homes, empty ones included; counts rounded to 10). Tenure and rooms: 2021 Census (households, i.e. occupied homes). Floor area: not on the map yet."],
+  hNote: ["Logements : Valuation Office Agency, parc au 31 mars 2025 (tous les logements, vides compris ; comptes arrondis à la dizaine). Statut d’occupation et pièces : recensement de 2021 (ménages, c’est-à-dire logements occupés).", "Homes: Valuation Office Agency, stock at 31 March 2025 (all homes, empty ones included; counts rounded to 10). Tenure and rooms: 2021 Census (households, i.e. occupied homes)."],
   srcHousing: ["Logement : VOA (2025) et recensement de 2021", "Housing: VOA (2025) and 2021 Census"],
   statistics: ["Statistiques","Statistics"],
   risks: ["Risques","Risks"],
@@ -584,6 +603,8 @@ const STRINGS = {
   subtitle_pc: ["Grand Londres : 33 boroughs (Inner et Outer London)","Greater London: 33 boroughs (Inner and Outer London)"],
   communes_pc: ["Boroughs","Boroughs"],
   chooseCommune_pc: ["Choisir un borough…","Choose a borough…"],
+  regionMedian: ["Médiane Inner London","Inner London median"],
+  regionMedian_pc: ["Médiane Grand Londres","Greater London median"],
   regionAvg_pc: ["Moy. Grand Londres","Greater London avg."],
   sectorNote_pc: ["4 990 LSOA (Lower Layer Super Output Areas, recensement de 2021, environ 1 500 habitants chacune) du Grand Londres, population estimée à mi-2025 (ONS).","4,990 Greater London LSOAs (Lower Layer Super Output Areas, 2021 Census, about 1,500 residents each), mid-2025 population estimates (ONS)."],
   quarterNote_pc: ["704 wards (quartiers électoraux, limites de décembre 2024) du Grand Londres, population estimée à mi-2025 (ONS). City of London : somme des LSOA de chaque ward (*).","704 Greater London wards (electoral wards, December 2024 boundaries), mid-2025 population estimates (ONS). City of London: sum of each ward’s LSOAs (*)."],
@@ -654,7 +675,7 @@ let petiteCouronne = pcRequested !== null ? pcRequested !== '0' : window.localSt
 // Moyenne de référence (Outer London coché) : Grand Londres, ou Inner London seul
 let averagePc = window.localStorage.getItem('london-avg') !== 'paris';
 const avgPc = () => petiteCouronne && averagePc;
-const AVERAGE_KEYS = new Set(['regionAvg', 'regionAvgNote', 'regionColumn', 'regionWhole', 'vsOption', 'unitVs', 'summaryVsRegion']);
+const AVERAGE_KEYS = new Set(['regionAvg', 'regionMedian', 'regionAvgNote', 'regionColumn', 'regionWhole', 'vsOption', 'unitVs', 'summaryVsRegion']);
 const t = (key) => {
   const k = (AVERAGE_KEYS.has(key) ? avgPc() : petiteCouronne) && STRINGS[`${key}_pc`] ? `${key}_pc` : key;
   return STRINGS[k] ? STRINGS[k][LANGS.indexOf(lang)] : key;

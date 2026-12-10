@@ -46,14 +46,25 @@ const HOUSING = (() => {
     gardenHouses: (d) => (d.j ? pct(d.j[1], d.j[0]) : null),
     gardenFlats: (d) => (d.j ? pct(d.j[4], d.j[3]) : null),
     gardenSize: (d) => (d.j && d.j[1] ? d.j[2] / d.j[1] : null),
+    // Certificats de performance énergétique (EPC, dernier certificat de chaque logement) : f = [certificats, surface médiane,
+    // surface moyenne, appartements, médiane, maisons, médiane, pièces habitables en moyenne, classes A à G]
+    floor: (d) => d.f?.[1] ?? null,
+    floorMean: (d) => d.f?.[2] ?? null,
+    floorFlats: (d) => d.f?.[4] ?? null,
+    floorHouses: (d) => d.f?.[6] ?? null,
+    ratingAC: (d) => (d.f ? pct(d.f[8] + d.f[9] + d.f[10], sum(d.f.slice(8, 15))) : null),
+    ratingEG: (d) => (d.f ? pct(d.f[12] + d.f[13] + d.f[14], sum(d.f.slice(8, 15))) : null),
+    epcCoverage: (d) => (d.f && sum(d.vt) ? Math.min(100, pct(d.f[0], sum(d.vt))) : null),
   };
 })();
 // Indicateurs de la couche et du comparateur : [clé, libellé, unité]
 const HOUSING_INDICATORS = [['flats', 'hFlatsPct', '%'], ['houses', 'hHousesPct', '%'], ['owned', 'hOwnedPct', '%'], ['social', 'hSocialPct', '%'],
   ['council', 'hCouncilPct', '%'], ['association', 'hAssociationPct', '%'], ['private', 'hPrivatePct', '%'], ['beds', 'hBedsAvg', ''],
   ['pre1919', 'hPre1919', '%'], ['since2000', 'hSince2000', '%'], ['garden', 'hGardenPct', '%'], ['gardenFlats', 'hGardenFlatsPct', '%'],
-  ['gardenSize', 'hGardenSize', 'm²']];
-const HOUSING_YEARS = (key) => (['garden', 'gardenHouses', 'gardenFlats', 'gardenSize'].includes(key) ? 2020
+  ['gardenSize', 'hGardenSize', 'm²'], ['floor', 'hFloorMedian', 'm²'], ['floorFlats', 'hFloorFlats', 'm²'], ['floorHouses', 'hFloorHouses', 'm²'],
+  ['ratingAC', 'hRatingAC', '%'], ['ratingEG', 'hRatingEG', '%']];
+const HOUSING_YEARS = (key) => (['floor', 'floorFlats', 'floorHouses', 'ratingAC', 'ratingEG'].includes(key) ? t('hEpcYears')
+  : ['garden', 'gardenHouses', 'gardenFlats', 'gardenSize'].includes(key) ? 2020
   : ['flats', 'houses', 'beds', 'pre1919', 'since2000'].includes(key) ? 2025 : 2021);
 // « 254 m² (2 734 sq ft) »
 const housingArea = (m2) => (m2 === null || m2 === undefined ? '—' : `${number(Math.round(m2))} m² <small>(${number(Math.round(m2 * 10.7639))} sq ft)</small>`);
@@ -61,14 +72,14 @@ const housingArea = (m2) => (m2 === null || m2 === undefined ? '—' : `${number
 // « 64 % (5 120) ▲ +18 pts · Grand Londres : 46 % »
 const housingPct = (v) => (v === null ? '—' : `${number(v, v < 10 ? 1 : 0)} %`);
 // Écart calculé sur les valeurs affichées (arrondies), pour que « 24 % · moyenne 23 % » donne bien +1 pt
-function housingGap(v, ref, unit = '%') {
+function housingGap(v, ref, unit = '%', against = 'regionAvg') {
   if (v === null || ref === null || ref === undefined) return '';
   const shown = (x) => Number(x.toFixed((unit === '%' && x >= 10) || unit === 'm²' ? 0 : 1));
   const gap = Number((shown(v) - shown(ref)).toFixed(1));
   const side = gap > 0 ? 'up' : gap < 0 ? 'down' : 'eq';
   const arrow = gap > 0 ? '▲' : gap < 0 ? '▼' : '=';
   return `<span class="vs"><span class="arrow ${side}">${arrow}</span> ${gap > 0 ? '+' : ''}${number(gap, 1)}${unit === '%' ? ` ${t(Math.abs(gap) > 1 ? 'hPts' : 'hPt')}` : ''}`
-    + `${unit === 'm²' ? ' m²' : ''} · ${t('regionAvg')} : ${unit === '%' ? housingPct(ref) : unit === 'm²' ? `${number(Math.round(ref))} m²` : number(ref, 1)}</span>`;
+    + `${unit === 'm²' ? ' m²' : ''} · ${t(against)} : ${unit === '%' ? housingPct(ref) : unit === 'm²' ? `${number(Math.round(ref))} m²` : number(ref, 1)}</span>`;
 }
 
 // Fiche de borough (complète) ; wards : même contenu, chiffres estimés
@@ -80,7 +91,8 @@ function housingSectionHtml(d, kind) {
   const households = H.sum(d.occ);
   const share = (n, of) => `${housingPct(of ? (n / of) * 100 : null)} <small>(${number(n)})</small>`;
   const line = (label, html) => `<dt>${label}</dt><dd>${html}</dd>`;
-  const withGap = (key, html, unit = '%') => `${html}${ref ? `<br>${housingGap(H[key](d), H[key](ref), unit)}` : ''}`;
+  // Surfaces médianes : comparées à la médiane de l'ensemble
+  const withGap = (key, html, unit = '%') => `${html}${ref ? `<br>${housingGap(H[key](d), H[key](ref), unit, key.startsWith('floor') ? 'regionMedian' : 'regionAvg')}` : ''}`;
   const known = H.sum(d.ve.slice(0, 7));
   const periods = ['hP0', 'hP1', 'hP2', 'hP3', 'hP4', 'hP5', 'hP6'].map((key, i) => `<tr><td>${t(key)}</td><td>${share(d.ve[i], known)}</td></tr>`).join('');
   const beds = ['1', '2', '3', '4', '5', '6+'].map((label, i) => `<td>${housingPct(H.sum(d.vc.slice(0, 6)) ? (d.vc[i] / H.sum(d.vc.slice(0, 6))) * 100 : null)}</td>`).join('');
@@ -113,6 +125,18 @@ function housingSectionHtml(d, kind) {
       + line(t('hGardenSizeAvg'), withGap('gardenSize', housingArea(H.gardenSize(d)), 'm²'))
       + (d.jm ? line(t('hGardenSizeMedian'), housingArea(d.jm)) : '')
       + `</dl><p class="note">${t('hGardenNote')}</p>` : '')
+    + (d.f ? `<p class="sub">${t('hEpc')}</p><dl class="facts">`
+      + line(t('hEpcCount'), `${number(d.f[0])} <small>(${housingPct(H.epcCoverage(d))} ${t('hEpcOfHomes')})</small>`)
+      + line(t('hFloorMedianShort'), withGap('floor', housingArea(H.floor(d)), 'm²'))
+      + (d.f[4] ? line(t('hFloorFlatsShort'), withGap('floorFlats', housingArea(d.f[4]), 'm²')) : '')
+      + (d.f[6] ? line(t('hFloorHousesShort'), withGap('floorHouses', housingArea(d.f[6]), 'm²')) : '')
+      + line(t('hFloorMeanShort'), housingArea(H.floorMean(d)))
+      + line(t('hRatingACShort'), withGap('ratingAC', housingPct(H.ratingAC(d))))
+      + line(t('hRatingEGShort'), withGap('ratingEG', housingPct(H.ratingEG(d))))
+      + '</dl>'
+      + `<table class="series"><tr><th>${t('hRating')}</th>${'ABCDEFG'.split('').map((r) => `<th>${r}</th>`).join('')}</tr>`
+      + `<tr><td></td>${d.f.slice(8, 15).map((n) => `<td>${housingPct(H.sum(d.f.slice(8, 15)) ? (n / H.sum(d.f.slice(8, 15))) * 100 : null)}</td>`).join('')}</tr></table>`
+      + `<p class="note">${t('hEpcNote')}</p>` : '')
     + (kind === 'quartiers' ? `<p class="note">${t('hWardNote')}</p>` : '')
     + `<p class="note">${t('hNote')}</p>`;
 }
@@ -124,6 +148,7 @@ function housingLinesHtml(d) {
   return `${t('hDwellings')} : ${number(H.dwellings(d))} (${t('hFlats').toLowerCase()} ${housingPct(H.flats(d))}, ${t('hHouses').toLowerCase()} ${housingPct(H.houses(d))})<br>`
     + `${t('hTenureShort')} : ${t('hOwned').toLowerCase()} ${housingPct(H.owned(d))}, ${t('hSocial').toLowerCase()} ${housingPct(H.social(d))}, ${t('hPrivate').toLowerCase()} ${housingPct(H.private(d))}<br>`
     + `${t('hBedsAvg')} : ${number(H.beds(d), 1)} · ${t('hPre1919Short')} : ${housingPct(H.pre1919(d))}<br>`
+    + (d.f ? `${t('hFloorShort')} : ${housingArea(H.floor(d))} · ${t('hRatingACPopup')} : ${housingPct(H.ratingAC(d))}<br>` : '')
     + (d.j ? `${t('hGardenShort')} : ${housingPct(H.garden(d))} (${t('hHouses').toLowerCase()} ${housingPct(H.gardenHouses(d))}, ${t('hFlats').toLowerCase()} ${housingPct(H.gardenFlats(d))})<br>` : '');
 }
 
