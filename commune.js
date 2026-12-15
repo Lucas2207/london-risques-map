@@ -4,7 +4,7 @@
   const highlight = L.layerGroup().addTo(map);
   let year = 2025;
   let metric = 'rate';
-  const open = { stats: false, housing: false, crime: true, transport: false, air: false, water: false, risks: false };
+  const open = { stats: false, housing: false, crime: false, transport: false, air: false, water: false, risks: false };
   let factFilter = 'all';
 
   const current = () => communes.find((c) => c.properties.NISCODE === selectedCommune);
@@ -167,7 +167,14 @@
   document.addEventListener('risks-changed', render);
   document.addEventListener('air-ready', render);
   document.addEventListener('housing-ready', render);
-  onSelection(() => { drawHighlight(); render(); });
+  // Nouveau borough : fiche ouverte avec toutes les sections repliées
+  let shown = null;
+  onSelection(() => {
+    if (selectedCommune !== shown) { Object.keys(open).forEach((id) => { open[id] = false; }); card.scrollTop = 0; }
+    shown = selectedCommune;
+    drawHighlight();
+    render();
+  });
   onLanguage(render);
   // Moyenne du territoire (densité d'arrêts) : change avec la case Petite couronne
   onTerritory(render);

@@ -11,7 +11,7 @@ let showCountry = () => {};
   const link = (item) => `<a href="${item.url}" target="_blank" rel="noopener">${item.source}</a>`;
   const src = (item, year) => `<p class="src">${t('sourceWord')} : ${link(item)}${year ? ` · ${year}` : ''}${item.verifie === false ? ` · ${t('toConfirm')}` : ''}</p>`;
   const row = (label, value) => `<dt>${label}</dt><dd>${value}</dd>`;
-  const section = (id, title, html) => `<details data-section="${id}"${open[id] === false ? '' : ' open'}><summary>${title}</summary>${html}</details>`;
+  const section = (id, title, html) => `<details data-section="${id}"${open[id] ? ' open' : ''}><summary>${title}</summary>${html}</details>`;
 
   function render() {
     card.hidden = !visible;
@@ -41,6 +41,8 @@ let showCountry = () => {};
 
   showCountry = () => {
     map.closePopup();
+    // Fiche ouverte avec toutes les sections repliées
+    if (!visible) { Object.keys(open).forEach((id) => { open[id] = false; }); card.scrollTop = 0; }
     visible = true;
     factsReady.then((json) => { facts = json; render(); }).catch(console.error);
   };
