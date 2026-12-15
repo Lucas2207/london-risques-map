@@ -159,6 +159,21 @@ function housingLinesHtml(d) {
   const indicatorSelect = document.getElementById('housing-indicator');
   const levelSelect = document.getElementById('housing-level');
   const COLORS = ['#fde3c8', '#fdcc9a', '#fdb170', '#fb924a', '#f0712b', '#d95314', '#a63603'];
+  // Classes de même largeur, à bornes rondes (80, 100, 120…), réparties entre le 5e et le 95e centile ; première et dernière
+  // classes ouvertes pour les valeurs extrêmes. Pas de quantiles : ils réunissaient 34 et 83 m² et séparaient 83 et 89 m².
+  const STEPS = [0.1, 0.2, 0.5, 1, 2, 5, 10, 15, 20, 25, 50, 100, 150, 200, 250, 500, 1000];
+  function roundLimits(values, unit) {
+    if (!values.length) return [];
+    const at = (q) => values[Math.round(q * (values.length - 1))];
+    const inner = COLORS.length - 2;
+    const target = (at(0.95) - at(0.05)) / inner;
+    const allowed = STEPS.filter((s) => unit === '' || s >= 1);
+    const step = target <= allowed[0] ? allowed[0]
+      : allowed.reduce((best, s) => (Math.abs(Math.log(s / target)) < Math.abs(Math.log(best / target)) ? s : best));
+    const first = Math.round((at(0.05) + at(0.95)) / 2 / step - inner / 2);
+    return Array.from({ length: inner + 1 }, (_, i) => Number(((first + i) * step).toFixed(1)))
+      .filter((l) => l > values[0] && l <= values[values.length - 1] && (unit !== '%' || l < 100));
+  }
   map.createPane('housing').style.zIndex = 394;
   let layer;
   let outlines;
@@ -191,8 +206,10 @@ function housingLinesHtml(d) {
     const codeOf = (f) => (level === 'communes' ? f.properties.NISCODE : f.properties.code);
     const valueOf = (f) => { const d = housingOf(level, codeOf(f)); return d ? HOUSING[key](d) : null; };
     const values = features.map(valueOf).filter((v) => v !== null).sort((a, b) => a - b);
-    const limits = Array.from({ length: COLORS.length - 1 }, (_, i) => values[Math.floor(((i + 1) / COLORS.length) * (values.length - 1))]);
-    const colorOf = (v) => (v === null ? '#d1d5db' : COLORS[limits.filter((l) => v > l).length]);
+    const limits = roundLimits(values, unit);
+    // Moins de sept classes : couleurs étalées sur toute la palette
+    const colors = Array.from({ length: limits.length + 1 }, (_, i) => COLORS[limits.length ? Math.round((i * (COLORS.length - 1)) / limits.length) : 3]);
+    const colorOf = (v) => (v === null ? '#d1d5db' : colors[limits.filter((l) => v >= l).length]);
     const format = (v) => (unit === '%' ? housingPct(v) : unit === 'm²' ? `${number(Math.round(v))} m²` : number(v, 1));
     const nameOf = (f) => (level === 'communes' ? communeName(f.properties) : level === 'quartiers' ? quarterName(f.properties) : f.properties.nom[lang] || f.properties.nom.fr);
     remove();
@@ -205,9 +222,12 @@ function housingLinesHtml(d) {
     if (level !== 'communes') {
       outlines = L.geoJSON(communesLayer.toGeoJSON(), { pane: 'housing', interactive: false, style: { color: '#111827', weight: 1.6, fill: false } }).addTo(map);
     }
-    const bounds = [values[0], ...limits, values[values.length - 1]];
-    mapLegend.setTheme(`${t(label)}<br>${t(`hLevel_${level}`)}, ${HOUSING_YEARS(key)}`,
-      COLORS.map((color, i) => [color, `${format(bounds[i])} – ${format(bounds[i + 1])}`]));
+    const suffix = unit ? ` ${unit}` : '';
+    const bound = (l) => number(l, 1);
+    const classLabel = (i) => (!limits.length ? format(values[0]) : i === 0 ? `< ${bound(limits[0])}${suffix}`
+      : i === limits.length ? `≥ ${bound(limits[i - 1])}${suffix}` : `${bound(limits[i - 1])} – ${bound(limits[i])}${suffix}`);
+    mapLegend.setTheme(`${t(label)}<br>${t(`hLevel_${level}`)}, ${HOUSING_YEARS(key)}${values.length ? `<br><small>${t('hRange')} ${format(values[0])} – ${format(values[values.length - 1])}</small>` : ''}`,
+      colors.map((color, i) => [color, classLabel(i)]));
   }
 
   // Une seule couche colore la carte à la fois : population, criminalité ou logement

@@ -419,6 +419,7 @@ const STRINGS = {
   hRating: ["Classe", "Rating"],
   hFloorShort: ["Surface médiane", "Median floor area"],
   hEpcNote: ["Certificats de performance énergétique (MHCLG, Open Government Licence) : dernier certificat de chaque logement, placé par son code postal. Seuls les logements vendus, loués ou construits depuis 2008 en ont un : l’échantillon penche vers les logements qui ont changé de mains. Certains appartements de maisons divisées indiquent la surface de tout l’immeuble. Surface : intérieure, murs extérieurs exclus.", "Energy performance certificates (MHCLG, Open Government Licence): latest certificate of each home, placed by its postcode. Only homes sold, let or built since 2008 have one, so the sample leans towards homes that changed hands. Some flats in converted houses record the whole building’s area. Floor area: internal, excluding external walls."],
+  hRange: ["De la plus basse à la plus haute :","Lowest to highest:"],
   hPt: ["pt","pt"],
   hPre1919Short: ["construits avant 1919","built before 1919"],
   hPts: ["pts", "pts"],
