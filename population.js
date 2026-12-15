@@ -35,18 +35,8 @@ let popLayer;
   const density = (p, year) => getPopulation(p.NISCODE, year) / (p.AREA / 1e6);
   const value = (p, year) => (metricSelect.value === 'density' ? density(p, year) : getPopulation(p.NISCODE, year));
 
-  function breaks() {
-    const all = communes.flatMap((c) => population.annees.map((y) => value(c.properties, y))).sort((a, b) => a - b);
-    return [0.2, 0.4, 0.6, 0.8].map((q) => all[Math.floor(q * (all.length - 1))]);
-  }
-
-  const colorFor = (v, limits, colors = COLORS) => colors[limits.filter((limit) => v > limit).length];
-
-  function showLegend(title, limits, colors = COLORS) {
-    const bounds = [0, ...limits];
-    mapLegend.setTheme(title, colors.map((color, i) => [color,
-      i === colors.length - 1 ? `${t('moreThan')} ${format(bounds[i])}` : `${i ? number(Math.round(bounds[i]) + 1) : 0} – ${format(bounds[i + 1])}`]));
-  }
+  // Mêmes classes pour toutes les années, pour que les années soient comparables
+  const boroughScale = () => classScale(communes.flatMap((c) => population.annees.map((y) => value(c.properties, y))), COLORS);
 
   // Commune choisie : les quartiers qui débordent sont découpés à ses limites (clip-path sur le calque, recalculé au zoom)
   function applyClip() {
@@ -77,8 +67,8 @@ let popLayer;
     removeQuarters();
     const field = metricSelect.value === 'density' ? 'densite' : 'population';
     // Seuils calculés sur le territoire choisi (Inner London ou Grand Londres)
-    const all = data.features.filter((f) => inTerritory(f.properties)).map((f) => f.properties[field]).filter((v) => v !== null).sort((a, b) => a - b);
-    const limits = Array.from({ length: QUARTER_COLORS.length - 1 }, (_, i) => all[Math.floor(((i + 1) / QUARTER_COLORS.length) * (all.length - 1))]);
+    const all = data.features.filter((f) => inTerritory(f.properties)).map((f) => f.properties[field]).filter((v) => v !== null);
+    const scale = classScale(all, QUARTER_COLORS);
     const spill = !sectors && selectedCommune ? quartersOverlapping(selectedCommune) : new Set();
     quarters = L.geoJSON(data, {
       pane: 'quarters',
@@ -86,7 +76,7 @@ let popLayer;
       filter: (f) => inTerritory(f.properties) && (!selectedCommune || (sectors ? f.properties.commune === selectedCommune : spill.has(f.properties.code))),
       style: (f) => ({
         color: '#fff', weight: 0.8, fillOpacity: 0.8,
-        fillColor: f.properties[field] === null ? NO_DATA : colorFor(f.properties[field], limits, QUARTER_COLORS),
+        fillColor: f.properties[field] === null ? NO_DATA : scale.colorOf(f.properties[field]),
       }),
       interactive: sectors,
       onEachFeature: (f, layer) => {
@@ -100,7 +90,7 @@ let popLayer;
     });
     outlines.addTo(map);
     applyClip();
-    showLegend(`${field === 'densite' ? t('density') : t('population')} ${t(sectors ? 'perSector' : 'perQuarter')}, ${QUARTER_YEAR}${spill.size && [...spill].some((c) => communeOfQuarter(quartersData.features.find((f) => f.properties.code === c).properties) !== selectedCommune) ? `<br>${t('quartersSpill')}` : ''}`, limits, QUARTER_COLORS);
+    mapLegend.setTheme(`${field === 'densite' ? t('density') : t('population')} ${t(sectors ? 'perSector' : 'perQuarter')}, ${QUARTER_YEAR}${spill.size && [...spill].some((c) => communeOfQuarter(quartersData.features.find((f) => f.properties.code === c).properties) !== selectedCommune) ? `<br>${t('quartersSpill')}` : ''}${rangeHtml(all, format)}`, scale.classes());
   }
 
   function render() {
@@ -120,14 +110,14 @@ let popLayer;
     } else if (toggleBox.checked && population && communesLayer) {
       // Une seule couche colore les communes à la fois
       if (checkbox('show-crime').checked) checkbox('show-crime').click();
-      const limits = breaks();
+      const scale = boroughScale();
       const year = Number(yearSelect.value);
       styleFor = (feature) => ({
         ...COMMUNE_STYLE,
         fillOpacity: 0.72,
-        fillColor: colorFor(value(feature.properties, year), limits),
+        fillColor: scale.colorOf(value(feature.properties, year)),
       });
-      showLegend(`${metricSelect.value === 'density' ? t('density') : t('population')}, ${year}`, limits);
+      mapLegend.setTheme(`${metricSelect.value === 'density' ? t('density') : t('population')}, ${year}${rangeHtml(communes.map((c) => value(c.properties, year)), format)}`, scale.classes());
       if (!checkbox('show-communes').checked) checkbox('show-communes').click();
     } else {
       styleFor = () => COMMUNE_STYLE;

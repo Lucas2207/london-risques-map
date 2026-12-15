@@ -40,6 +40,42 @@ const getJson = (file) => fetch(DATA + file).then((r) => {
 const COMMUNE_STYLE = { color: '#34495e', weight: 1.4, fillColor: '#4a78c2', fillOpacity: 0.04 };
 const HOVER_STYLE = { weight: 3, fillOpacity: 0.18 };
 const checkbox = (id) => document.getElementById(id);
+
+// Échelle de couleurs commune (logement, population, criminalité, cartes côte à côte) : classes de même largeur à bornes rondes,
+// réparties entre le 5e centile et « top » ; première et dernière classes ouvertes pour les valeurs extrêmes.
+// Pas de quantiles : ils réunissent des valeurs très différentes et en séparent de presque égales.
+// values : toutes les valeurs (nulles écartées) ; palette : couleurs ; minStep : plus petit pas ; max : bornes strictement inférieures.
+function classScale(values, palette, { top = 0.95, minStep = 0, max = Infinity } = {}) {
+  const all = values.filter((v) => v !== null && v !== undefined && !Number.isNaN(v)).sort((a, b) => a - b);
+  const at = (q) => all[Math.round(q * (all.length - 1))];
+  const inner = palette.length - 2;
+  const target = all.length ? Math.max((at(top) - at(0.05)) / inner, minStep) : 0;
+  let limits = [];
+  if (target > 0) {
+    const power = 10 ** Math.floor(Math.log10(target));
+    const step = [1, 2, 2.5, 5, 10].filter((m) => m !== 2.5 || power >= 10).map((m) => m * power)
+      .reduce((best, s) => (Math.abs(Math.log(s / target)) < Math.abs(Math.log(best / target)) ? s : best));
+    const first = Math.max(1, Math.round((at(0.05) + at(top)) / 2 / step - inner / 2));
+    const decimals = Math.max(0, -Math.floor(Math.log10(step) + 1e-9));
+    limits = Array.from({ length: inner + 1 }, (_, i) => Number(((first + i) * step).toFixed(decimals)))
+      .filter((l) => l > all[0] && l <= all[all.length - 1] && l < max);
+  }
+  // Moins de classes que de couleurs : couleurs étalées sur toute la palette
+  const colors = Array.from({ length: limits.length + 1 }, (_, i) => palette[limits.length ? Math.round((i * (palette.length - 1)) / limits.length) : Math.floor(palette.length / 2)]);
+  const text = (l) => number(l, 2);
+  return {
+    limits,
+    colorOf: (v) => colors[limits.filter((l) => v >= l).length],
+    // [[couleur, « 80 – 100 m² »], …] pour la légende
+    classes: (suffix = '') => colors.map((color, i) => [color, !limits.length ? (all.length ? `${text(all[0])}${suffix}` : '—')
+      : i === 0 ? `< ${text(limits[0])}${suffix}` : i === limits.length ? `≥ ${text(limits[i - 1])}${suffix}` : `${text(limits[i - 1])} – ${text(limits[i])}${suffix}`]),
+  };
+}
+// « De la plus basse à la plus haute : 34 m² – 384 m² », sous le titre de la légende
+function rangeHtml(values, format) {
+  const all = values.filter((v) => v !== null && v !== undefined && !Number.isNaN(v));
+  return all.length ? `<br><small>${t('hRange')} ${format(Math.min(...all))} – ${format(Math.max(...all))}</small>` : '';
+}
 // Remplaçable par une couche thématique (voir population.js et criminalite.js)
 let styleFor = () => COMMUNE_STYLE;
 // allCommunes : les 33 boroughs (14 d'Inner London, 19 d'Outer London) ; communes : celles du territoire choisi

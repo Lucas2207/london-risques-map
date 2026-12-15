@@ -37,12 +37,9 @@ const crimeReady = new Promise((resolve) => { crimeReadyResolve = resolve; });
     return metricSelect.value === 'km2' ? count / (p.AREA / 1e6) : count;
   };
 
-  // Mêmes seuils pour les 5 années (quintiles), pour que les années soient comparables
-  function breaks() {
-    const all = communes.flatMap((c) => data.annees.map((_, i) => value(c.properties, i))).filter((v) => v !== null).sort((a, b) => a - b);
-    const quantiles = [0.2, 0.4, 0.6, 0.8].map((q) => all[Math.floor(q * (all.length - 1))]);
-    return [...new Set(quantiles)].filter((limit) => limit > 0 && limit < all[all.length - 1]);
-  }
+  // Mêmes classes pour les 5 années, pour que les années soient comparables. Classes réparties jusqu'au 90e centile : la City of London
+  // et Westminster, très au-dessus des autres pour les vols, restent dans la dernière classe, ouverte, sans écraser l'échelle.
+  const scaleOf = () => classScale(communes.flatMap((c) => data.annees.map((_, i) => value(c.properties, i))), COLORS, { top: 0.9 });
 
   function render() {
     const on = toggleBox.checked && data && communesLayer;
@@ -60,16 +57,10 @@ const crimeReady = new Promise((resolve) => { crimeReadyResolve = resolve; });
         refreshCommunes();
         return;
       }
-      const limits = breaks();
-      styleFor = (feature) => ({
-        ...COMMUNE_STYLE,
-        fillOpacity: 0.72,
-        fillColor: value(feature.properties, yearIndex) === null ? NO_DATA : COLORS[limits.filter((limit) => value(feature.properties, yearIndex) > limit).length],
-      });
-      const bounds = [0, ...limits];
-      const classes = COLORS.slice(0, limits.length + 1);
-      mapLegend.setTheme(`${label()}<br>${t(UNITS[metricSelect.value])}, ${yearSelect.value}`, classes.map((color, i) => [color,
-        i === classes.length - 1 ? `${t('moreThan')} ${format(bounds[i])}` : `${format(bounds[i])} – ${format(bounds[i + 1])}`]));
+      const scale = scaleOf();
+      const colorOf = (v) => (v === null ? NO_DATA : scale.colorOf(v));
+      styleFor = (feature) => ({ ...COMMUNE_STYLE, fillOpacity: 0.72, fillColor: colorOf(value(feature.properties, yearIndex)) });
+      mapLegend.setTheme(`${label()}<br>${t(UNITS[metricSelect.value])}, ${yearSelect.value}${rangeHtml(communes.map((c) => value(c.properties, yearIndex)), format)}`, scale.classes());
       if (!checkbox('show-communes').checked) checkbox('show-communes').click();
     } else {
       styleFor = () => COMMUNE_STYLE;

@@ -37,21 +37,13 @@
   }
   const territories = (theme) => (levelOf(theme) === 'quartiers' ? quartersData.features : communes.map((c) => c.layer.feature));
 
-  // Mêmes seuils (quintiles sur toutes les années) pour toutes les cartes d'un même indicateur : couleurs comparables
-  function limitsFor(theme) {
-    const all = territories(theme).flatMap((f) => yearsOf(theme).map((y) => valueOf(theme, y, f.properties))).filter((v) => v !== null).sort((a, b) => a - b);
-    const n = colors(theme).length;
-    const quantiles = Array.from({ length: n - 1 }, (_, i) => all[Math.floor(((i + 1) / n) * (all.length - 1))]);
-    return isPop(theme) ? quantiles : [...new Set(quantiles)].filter((limit) => limit > 0 && limit < all[all.length - 1]);
-  }
+  // Mêmes classes (toutes les années) pour toutes les cartes d'un même indicateur, et les mêmes que sur la carte principale
+  const scaleFor = (theme) => classScale(territories(theme).flatMap((f) => yearsOf(theme).map((y) => valueOf(theme, y, f.properties))),
+    colors(theme), isPop(theme) ? {} : { top: 0.9 });
   const colors = (theme) => (isPop(theme) ? (levelOf(theme) === 'quartiers' ? BLUES_QUARTERS : BLUES) : REDS);
 
   function legendHtml(pane) {
-    const limits = limitsFor(pane.theme);
-    const palette = colors(pane.theme).slice(0, limits.length + 1);
-    const bounds = [0, ...limits];
-    const rows = palette.map((color, i) => `<div><i class="swatch fill" style="background:${color}"></i><span>${i === palette.length - 1
-      ? `${t('moreThan')} ${format(bounds[i])}` : `${isPop(pane.theme) && i ? number(Math.round(bounds[i]) + 1) : format(bounds[i])} – ${format(bounds[i + 1])}`}</span></div>`).join('');
+    const rows = scaleFor(pane.theme).classes().map(([color, text]) => `<div><i class="swatch fill" style="background:${color}"></i><span>${text}</span></div>`).join('');
     const level = levelOf(pane.theme) === 'quartiers' ? ` ${t('perQuarter')}` : '';
     return `<p class="legend-title">${themeLabel(pane.theme)}${level}<br>${unitOf(pane.theme)}</p>${rows}`;
   }
@@ -68,13 +60,12 @@
     const el = root.children[index + 1];
     if (pane.layer) map.removeLayer(pane.layer);
     const quarters = levelOf(pane.theme) === 'quartiers';
-    const limits = limitsFor(pane.theme);
-    const palette = colors(pane.theme);
+    const scale = scaleFor(pane.theme);
     const showLabels = !quarters && state.count <= 2;  // à 3 ou 4 cartes les noms se chevauchent : info au survol
     pane.layer = L.geoJSON(quarters ? quartersData : { type: 'FeatureCollection', features: communes.map((c) => c.layer.feature) }, {
       style: (f) => {
         const v = valueOf(pane.theme, pane.year, f.properties);
-        return { color: dark() ? '#17171c' : '#fff', weight: quarters ? 0.7 : 1.4, fillOpacity: 0.9, fillColor: v === null ? NO_DATA : palette[limits.filter((limit) => v > limit).length] };
+        return { color: dark() ? '#17171c' : '#fff', weight: quarters ? 0.7 : 1.4, fillOpacity: 0.9, fillColor: v === null ? NO_DATA : scale.colorOf(v) };
       },
       onEachFeature: (f, layer) => {
         const p = f.properties;
