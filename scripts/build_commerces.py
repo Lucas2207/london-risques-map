@@ -56,6 +56,7 @@ NOT_FOOD_SHOP = re.compile(r'\b(pharmacy|chemist|petrol|service station|restaura
 
 
 def fetch_pbf():
+    PBF.parent.mkdir(parents=True, exist_ok=True)
     part = PBF.with_suffix('.part')
     for _ in range(12):
         r = subprocess.run(['curl', '-sSfL', '-C', '-', '-m', '1500', '-A', UA, '-o', str(part), PBF_URL])

@@ -32,9 +32,20 @@ def fetch():
         day = (date.today() - timedelta(days=back)).strftime('%Y%m%d')
         for _ in range(3):
             r = subprocess.run(['curl', '-sSf', '-m', '900', '-A', UA, '-o', str(CACHE), URL.format(day)], capture_output=True)
-            if r.returncode == 0 and CACHE.read_bytes()[-1:] == b'\n':
+            if r.returncode == 0 and complete():
                 return print('GIAS', day)
+            print('GIAS', day, 'échec', r.returncode, r.stderr.decode()[:200], CACHE.stat().st_size if CACHE.exists() else 0, 'octets')
     raise SystemExit('GIAS : aucun export complet téléchargé')
+
+
+def rows():
+    return list(csv.DictReader(io.StringIO(CACHE.read_bytes().decode('cp1252', errors='replace'), newline='')))
+
+
+def complete():
+    """Fichier entier : assez de lignes, et dernière ligne avec toutes ses colonnes (un téléchargement coupé s'arrête en milieu de ligne)."""
+    data = rows()
+    return len(data) >= 45000 and all(v is not None for v in data[-1].values())
 
 
 def level(r):
@@ -68,12 +79,11 @@ def level(r):
 def main(refresh=True):
     if refresh or not CACHE.exists():
         fetch()
-    rows = list(csv.DictReader(io.StringIO(CACHE.read_bytes().decode('cp1252', errors='replace'), newline='')))
-    if len(rows) < 45000 or any(v is None for v in rows[-1].values()):
-        raise SystemExit(f'GIAS : fichier incomplet ({len(rows)} lignes)')
+    if not complete():
+        raise SystemExit('GIAS : fichier incomplet')
     codes = postcodes()
     kept, skipped = [], Counter()
-    for r in rows:
+    for r in rows():
         if not (r['DistrictAdministrative (code)'] or '').startswith('E09') or not r['EstablishmentStatus (name)'].startswith('Open'):
             continue
         if r['TypeOfEstablishment (name)'] in SKIP_TYPES:

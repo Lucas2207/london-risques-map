@@ -55,6 +55,12 @@ const areaRenderer = (pane, level) => {
   canvasOf[pane] = canvasOf[pane] || L.canvas({ pane, padding: 0.3 });
   return { renderer: canvasOf[pane] };
 };
+// Un canevas vide garde la souris pour lui et cache les infobulles des autres couches : retiré dès que sa couche est éteinte
+let emptyCanvases;
+map.on('layerremove', () => {
+  clearTimeout(emptyCanvases);
+  emptyCanvases = setTimeout(() => Object.values(canvasOf).forEach((c) => { if (map.hasLayer(c) && !c._drawFirst) map.removeLayer(c); }), 0);
+});
 
 // Échelle de couleurs commune (logement, population, criminalité, cartes côte à côte) : classes de même largeur à bornes rondes,
 // réparties entre le 5e centile et « top » ; première et dernière classes ouvertes pour les valeurs extrêmes.
