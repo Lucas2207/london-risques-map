@@ -197,6 +197,7 @@ function quarterPopup(p) {
     + `${stopsOf('quartiers', String(p.code)) ? `${stopsLine(stopsOf('quartiers', String(p.code)))}<br>` : ''}`
     + `${typeof housingOf === 'function' && housingOf('quartiers', String(p.code)) ? `${housingLinesHtml(housingOf('quartiers', String(p.code)))}<small>${t('hWardNote')}</small><br>` : ''}`
     + `${typeof amenityLinesHtml === 'function' ? amenityLinesHtml(String(p.code)) : ''}`
+    + `${typeof supplyLineHtml === 'function' ? supplyLineHtml(String(p.code)) : ''}`
     + `${commune ? `${policeHtml(commune.properties.POLICEZONE, String(p.code))}<br>` : ''}<small>${t('srcQuarters')}</small><br>`
     + `<div class="row">${compareButton(`q:${p.code}`)}`
     + `${commune ? `<button type="button" class="action" data-commune="${commune.properties.NISCODE}">${t('zoomCommune')}</button>` : ''}</div>`;

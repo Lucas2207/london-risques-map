@@ -67,17 +67,41 @@ function amenitySectionHtml(p) {
     + `${wards.map(([name, a, b]) => `<tr><td>${name}</td><td>${number(a)}</td><td>${number(b)}</td></tr>`).join('')}</table><p class="note">${t('schoolsNote')} ${t('shopsNote')}</p>`;
 }
 
+// Couche de points (écoles, commerces, ravitaillement) : renvoie draw(points, couleur, fiche) ; draw(null) l'éteint.
+// Trop de points à l'écran (limit) : points fins dessinés d'un bloc, cliquables en zoomant.
+map.createPane('amenityDots').style.zIndex = 398;
+map.getPane('amenityDots').style.pointerEvents = 'none';
+map.createPane('amenityPoints').style.zIndex = 398;
+const amenityDots = L.canvas({ pane: 'amenityDots' });
+// limit : nombre de points cliquables ; far : rayon aux petites échelles (zoom inférieur à 11)
+function pointLayer({ limit = 900, far = 5 } = {}) {
+  const group = L.layerGroup();
+  let look = null;
+  let markers = new Map();
+  return (list, colorOf, popup) => {
+    if (!list) { group.clearLayers().remove(); markers = new Map(); look = null; return; }
+    const fine = list.length > limit;
+    const radius = fine ? (map.getZoom() >= 12 ? 3 : 2) : map.getZoom() >= 14 ? 7 : map.getZoom() >= 11 ? 5 : far;
+    if (look !== `${fine}|${radius}`) { group.clearLayers(); markers = new Map(); look = `${fine}|${radius}`; }
+    // Points déjà affichés gardés tels quels : ouvrir une fiche recentre la carte, et tout redessiner fermerait la fiche
+    const wanted = new Set(list);
+    markers.forEach((marker, p) => { if (!wanted.has(p) && !(marker.getPopup() && marker.isPopupOpen())) { group.removeLayer(marker); markers.delete(p); } });
+    list.forEach((p) => {
+      if (markers.has(p)) return;
+      const style = { color: '#fff', fillColor: colorOf(p), fillOpacity: 0.95, radius };
+      markers.set(p, fine ? L.circleMarker([p.lat, p.lon], { ...style, renderer: amenityDots, pane: 'amenityDots', interactive: false, weight: 0.4 })
+        : L.circleMarker([p.lat, p.lon], { ...style, pane: 'amenityPoints', weight: radius < 5 ? 0.8 : 1.2 }).bindPopup(() => popup(p), { maxWidth: 290 }));
+      group.addLayer(markers.get(p));
+    });
+    group.addTo(map);
+  };
+}
+
 let amenityLegend = () => '';
 (() => {
   map.createPane('amenityAreas').style.zIndex = 394;
-  map.createPane('amenityDots').style.zIndex = 396;
-  map.getPane('amenityDots').style.pointerEvents = 'none';
-  map.createPane('amenityPoints').style.zIndex = 398;
-  const MAX_CLICKABLE = 900; // au-delà, points fins dessinés d'un bloc ; cliquables en zoomant
-  const dots = L.canvas({ pane: 'amenityDots' });
-  const groups = {};
   const areas = {};
-  const shown = {}; // points affichés : { look, markers: Map(point -> marqueur) }
+  const draws = Object.fromEntries(Object.keys(AMENITIES).map((id) => [id, pointLayer()]));
   const el = (id, name) => document.getElementById(`${id}-${name}`);
   const escape = (text) => String(text ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const kindsOn = (id) => (el(id, 'kind').value === 'all' ? null : Number(el(id, 'kind').value));
@@ -100,31 +124,14 @@ let amenityLegend = () => '';
 
   async function drawPoints(id) {
     const def = AMENITIES[id];
-    groups[id] = groups[id] || L.layerGroup();
-    if (!checkbox(`show-${id}`).checked) { groups[id].clearLayers().remove(); delete shown[id]; return; }
+    if (!checkbox(`show-${id}`).checked) { draws[id](null); return; }
     await amenityReady[id];
     if (!checkbox(`show-${id}`).checked) return;
     const only = kindsOn(id);
     const bounds = map.getBounds().pad(0.05);
     const inside = new Set(communes.map((c) => c.properties.NISCODE));
     const list = def.points.filter((p) => (only === null || p.kind === only) && inside.has(p.communes) && bounds.contains([p.lat, p.lon]));
-    const fine = list.length > MAX_CLICKABLE;
-    const radius = fine ? (map.getZoom() >= 12 ? 3 : 2) : map.getZoom() >= 14 ? 7 : 5;
-    // Points déjà affichés gardés tels quels : ouvrir une fiche recentre la carte, et la redessiner en entier fermerait la fiche
-    const look = `${fine}|${radius}`;
-    const kept = shown[id]?.look === look ? shown[id].markers : new Map();
-    if (shown[id] && shown[id].look !== look) groups[id].clearLayers();
-    const wanted = new Set(list);
-    kept.forEach((marker, p) => { if (!wanted.has(p) && !(marker.getPopup() && marker.isPopupOpen())) { groups[id].removeLayer(marker); kept.delete(p); } });
-    list.forEach((p) => {
-      if (kept.has(p)) return;
-      const style = { color: '#fff', fillColor: def.colors[p.kind], fillOpacity: 0.95, radius };
-      kept.set(p, fine ? L.circleMarker([p.lat, p.lon], { ...style, renderer: dots, pane: 'amenityDots', interactive: false, weight: 0.4 })
-        : L.circleMarker([p.lat, p.lon], { ...style, pane: 'amenityPoints', weight: 1.2 }).bindPopup(() => popup(id, p), { maxWidth: 280 }));
-      groups[id].addLayer(kept.get(p));
-    });
-    shown[id] = { look, markers: kept };
-    groups[id].addTo(map);
+    draws[id](list, (p) => def.colors[p.kind], (p) => popup(id, p));
   }
 
   // Couleur par zone : nombre, nombre pour 10 000 habitants ou par km²

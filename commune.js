@@ -4,7 +4,7 @@
   const highlight = L.layerGroup().addTo(map);
   let year = 2025;
   let metric = 'rate';
-  const open = { stats: false, housing: false, amenities: false, crime: false, transport: false, air: false, water: false, risks: false };
+  const open = { stats: false, housing: false, amenities: false, supply: false, crime: false, transport: false, air: false, water: false, risks: false };
   let factFilter = 'all';
 
   const current = () => communes.find((c) => c.properties.NISCODE === selectedCommune);
@@ -113,6 +113,7 @@
       + section('stats', t('statistics'), statsSection(p))
       + section('housing', t('housing'), housingSectionHtml(housingOf('communes', p.NISCODE), 'communes'))
       + section('amenities', t('amenitiesTitle'), amenitySectionHtml(p))
+      + section('supply', t('supply'), typeof supplySectionHtml === 'function' ? supplySectionHtml(p) : '')
       + section('crime', t('crime'), crimeSection(p))
       + section('transport', t('transportStops'), stopsHtml(stopsOf('communes', p.NISCODE), p.AREA / 1e6, 'arrets_par_borough.csv'))
       + section('air', t('air'), airSection())
@@ -168,7 +169,7 @@
   document.addEventListener('risks-changed', render);
   document.addEventListener('air-ready', render);
   document.addEventListener('housing-ready', render);
-  document.addEventListener('amenities-ready', render);
+  ['amenities-ready', 'supply-ready'].forEach((name) => document.addEventListener(name, render));
   // Nouveau borough : fiche ouverte avec toutes les sections repliées
   let shown = null;
   onSelection(() => {

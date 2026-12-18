@@ -114,6 +114,8 @@ def read_osm():
         shop, fuel = t.get('shop'), t.get('amenity') == 'fuel'
         if shop not in OSM_KIND and shop != 'dry_cleaning' and not fuel:
             continue
+        if fuel and (t.get('access') in ('private', 'no', 'residents', 'staff', 'permit', 'military', 'employees') or t.get('disused') == 'yes'):
+            continue  # mêmes stations que build_ravitaillement.py
         if o.is_node():
             lon, lat = o.lon, o.lat
         elif o.is_area():

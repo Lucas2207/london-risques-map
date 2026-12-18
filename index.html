@@ -283,6 +283,23 @@
         <p class="note" data-i18n="axesNote"></p>
       </details>
       <details>
+        <summary data-i18n="supply"></summary>
+        <label><input type="checkbox" id="supply-fuel"> <span data-i18n="fuelStations"></span></label>
+        <label><input type="checkbox" id="supply-ev"> <span data-i18n="evPoints"></span></label>
+        <div id="supply-options" hidden>
+          <select id="supply-scope" data-i18n-aria="supplyScope">
+            <option value="axis" data-i18n="supplyAxis"></option>
+            <option value="all" data-i18n="supplyAll"></option>
+          </select>
+          <select id="supply-power" data-i18n-aria="evPower">
+            <option value="all" data-i18n="evAllPower"></option>
+            <option value="fast" data-i18n="evFastOnly"></option>
+          </select>
+        </div>
+        <p class="note" data-i18n="supplyNote"></p>
+        <p class="note" id="supply-updated"></p>
+      </details>
+      <details>
         <summary data-i18n="crisisSummary"></summary>
         <label><input type="checkbox" id="chk-power"> <span data-i18n="power"></span></label>
         <label><input type="checkbox" id="chk-subs"> <span data-i18n="subs"></span></label>
@@ -315,6 +332,7 @@
           <li><a href="https://www.ons.gov.uk/economy/inflationandpriceindices/datasets/priceindexofprivaterentsukmonthlypricestatistics" target="_blank" rel="noopener" data-i18n="srcRents"></a></li>
           <li><a href="https://get-information-schools.service.gov.uk" target="_blank" rel="noopener" data-i18n="srcSchools"></a></li>
           <li><a href="https://ratings.food.gov.uk" target="_blank" rel="noopener" data-i18n="srcShops"></a></li>
+          <li><a href="https://www.gov.uk/government/statistical-data-sets/electric-vehicle-charging-infrastructure-statistics-data-tables-evci" target="_blank" rel="noopener" data-i18n="srcChargers"></a></li>
           <li><a href="https://www.data.gov.uk/dataset/environmental-permitting-regulations-industrial-sites1" target="_blank" rel="noopener" data-i18n="srcChem"></a></li>
           <li><a href="https://www.data.gov.uk/dataset/ad695596-d71d-4cbb-8e32-99108371c0ee/permitted-waste-sites-authorised-landfill-site-boundaries" target="_blank" rel="noopener" data-i18n="srcActiveLandfills"></a></li>
           <li><a href="https://notifications.hse.gov.uk/COMAH2015/Search.aspx" target="_blank" rel="noopener" data-i18n="srcSeveso"></a></li>
@@ -406,6 +424,7 @@
   <script src="zones.js"></script>
   <script src="risques.js"></script>
   <script src="axes.js"></script>
+  <script src="supply.js"></script>
   <script src="split.js"></script>
   <script src="country.js"></script>
   <script src="address.js"></script>

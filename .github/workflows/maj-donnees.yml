@@ -1,4 +1,4 @@
-# Mise à jour automatique des écoles, commerces, stations-service, pressings et loyers. Modèle conservé dans le dépôt source ;
+# Mise à jour automatique des écoles, commerces, stations-service, bornes de recharge, pressings et loyers. Modèle conservé dans le dépôt source ;
 # build_site.py le copie dans le dépôt du site, où il tourne. Chaque lundi ; ne publie que si les données ont changé et passent les contrôles.
 name: Mise à jour des données
 on:
