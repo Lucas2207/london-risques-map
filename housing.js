@@ -2,10 +2,24 @@
 // Données : scripts/build_logement.py (logement.json ; logement_lsoa.json chargé à la demande). Wards : estimations à partir des LSOA.
 let housingData;
 let housingSectors;
-const housingReady = getJson('logement.json').then((d) => { housingData = d; document.dispatchEvent(new Event('housing-ready')); return d; });
+// Prix de vente (prix.json, scripts/build_prix.py) et loyers privés (loyers.json, scripts/build_loyers.py) : ajoutés à chaque zone, champs p et r
+let priceInfo = {};
+const addPrices = (kind, zones, prices) => Object.entries(prices || {}).forEach(([code, p]) => { if (zones[code]) zones[code].p = p; });
+const housingReady = Promise.all([getJson('logement.json'), getJson('prix.json'), getJson('loyers.json')]).then(([d, prix, loyers]) => {
+  ['communes', 'quartiers', 'ensembles'].forEach((kind) => addPrices(kind, d[kind], prix[kind]));
+  // r = [loyer moyen, 1, 2, 3, 4 chambres et plus, appartements, évolution sur un an, surface médiane des appartements loués]
+  const rent = (code) => (loyers.communes[code] ? [...loyers.communes[code], prix.surfaces[code]?.[1] ?? null] : null);
+  Object.keys(d.communes).forEach((code) => { d.communes[code].r = rent(code); });
+  d.ensembles.pc.r = rent('pc');
+  priceInfo = { debut: prix.debut, fin: prix.fin, loyers: loyers.mois };
+  housingData = d;
+  document.dispatchEvent(new Event('housing-ready'));
+  return d;
+});
 let sectorsHousingPromise;
 const housingSectorsReady = () => {
-  sectorsHousingPromise = sectorsHousingPromise || getJson('logement_lsoa.json').then((d) => {
+  sectorsHousingPromise = sectorsHousingPromise || Promise.all([getJson('logement_lsoa.json'), getJson('prix_lsoa.json')]).then(([d, prix]) => {
+    addPrices('secteurs', d.secteurs, prix.secteurs);
     housingSectors = d.secteurs;
     document.dispatchEvent(new Event('housing-ready'));
     return d;
@@ -46,6 +60,14 @@ const HOUSING = (() => {
     gardenHouses: (d) => (d.j ? pct(d.j[1], d.j[0]) : null),
     gardenFlats: (d) => (d.j ? pct(d.j[4], d.j[3]) : null),
     gardenSize: (d) => (d.j && d.j[1] ? d.j[2] / d.j[1] : null),
+    // Ventes : p = [ventes, £/m², prix médian, ventes d'appartements, £/m², ventes de maisons, £/m²]
+    price: (d) => d.p?.[1] ?? null,
+    priceFlats: (d) => d.p?.[4] ?? null,
+    priceHouses: (d) => d.p?.[6] ?? null,
+    pricePaid: (d) => d.p?.[2] ?? null,
+    // Loyer mensuel moyen ; au m² : loyer moyen des appartements ÷ surface médiane des appartements loués (estimation)
+    rent: (d) => d.r?.[0] ?? null,
+    rentSqm: (d) => (d.r?.[5] && d.r[7] ? d.r[5] / d.r[7] : null),
     // Certificats de performance énergétique (EPC, dernier certificat de chaque logement) : f = [certificats, surface médiane,
     // surface moyenne, appartements, médiane, maisons, médiane, pièces habitables en moyenne, classes A à G]
     floor: (d) => d.f?.[1] ?? null,
@@ -58,12 +80,18 @@ const HOUSING = (() => {
   };
 })();
 // Indicateurs de la couche et du comparateur : [clé, libellé, unité]
-const HOUSING_INDICATORS = [['flats', 'hFlatsPct', '%'], ['houses', 'hHousesPct', '%'], ['owned', 'hOwnedPct', '%'], ['social', 'hSocialPct', '%'],
+const HOUSING_INDICATORS = [['price', 'hPrice', '£'], ['priceFlats', 'hPriceFlats', '£'], ['priceHouses', 'hPriceHouses', '£'], ['pricePaid', 'hPricePaid', '£'],
+  ['rentSqm', 'hRentSqm', '£'], ['rent', 'hRent', '£'], ['flats', 'hFlatsPct', '%'], ['houses', 'hHousesPct', '%'], ['owned', 'hOwnedPct', '%'], ['social', 'hSocialPct', '%'],
   ['council', 'hCouncilPct', '%'], ['association', 'hAssociationPct', '%'], ['private', 'hPrivatePct', '%'], ['beds', 'hBedsAvg', ''],
   ['pre1919', 'hPre1919', '%'], ['since2000', 'hSince2000', '%'], ['garden', 'hGardenPct', '%'], ['gardenFlats', 'hGardenFlatsPct', '%'],
   ['gardenSize', 'hGardenSize', 'm²'], ['floor', 'hFloorMedian', 'm²'], ['floorFlats', 'hFloorFlats', 'm²'], ['floorHouses', 'hFloorHouses', 'm²'],
   ['ratingAC', 'hRatingAC', '%'], ['ratingEG', 'hRatingEG', '%']];
-const HOUSING_YEARS = (key) => (['floor', 'floorFlats', 'floorHouses', 'ratingAC', 'ratingEG'].includes(key) ? t('hEpcYears')
+const monthText = (month) => (month ? new Date(`${month}-15`).toLocaleDateString(LOCALES[lang], { year: 'numeric', month: 'long' }) : '');
+const pounds = (v, digits = 0) => (v === null || v === undefined ? '—' : `£${number(v, digits)}`);
+const perSqm = (v) => (v === null || v === undefined ? '—' : `${pounds(Math.round(v))}/m² <small>(${pounds(Math.round(v / 10.7639))}/sq ft)</small>`);
+const priceGap = (v, ref, against) => (v === null || !ref ? '' : `<br>${vsRegion(v, ref).replace(t('regionAvg'), t(against)).replace(/: ([\d\s.,\u202f\u00a0]+<\/span>)$/, ': £$1')}`);
+const HOUSING_YEARS = (key) => (key.startsWith('price') ? `${monthText(priceInfo.debut)} – ${monthText(priceInfo.fin)}` : key.startsWith('rent') ? monthText(priceInfo.loyers)
+  : ['floor', 'floorFlats', 'floorHouses', 'ratingAC', 'ratingEG'].includes(key) ? t('hEpcYears')
   : ['garden', 'gardenHouses', 'gardenFlats', 'gardenSize'].includes(key) ? 2020
   : ['flats', 'houses', 'beds', 'pre1919', 'since2000'].includes(key) ? 2025 : 2021);
 // « 254 m² (2 734 sq ft) »
@@ -96,7 +124,18 @@ function housingSectionHtml(d, kind) {
   const known = H.sum(d.ve.slice(0, 7));
   const periods = ['hP0', 'hP1', 'hP2', 'hP3', 'hP4', 'hP5', 'hP6'].map((key, i) => `<tr><td>${t(key)}</td><td>${share(d.ve[i], known)}</td></tr>`).join('');
   const beds = ['1', '2', '3', '4', '5', '6+'].map((label, i) => `<td>${housingPct(H.sum(d.vc.slice(0, 6)) ? (d.vc[i] / H.sum(d.vc.slice(0, 6))) * 100 : null)}</td>`).join('');
-  return `<p class="sub">${t('hStock')}</p><dl class="facts">`
+  const prices = d.p ? `<p class="sub">${t('hSales')} (${HOUSING_YEARS('price')})</p><dl class="facts">`
+    + line(t('hPriceShort'), `${perSqm(H.price(d))}${priceGap(H.price(d), ref && H.price(ref), 'regionMedian')}`)
+    + (d.p[4] ? line(t('hFlats'), `${perSqm(d.p[4])} <small>· ${number(d.p[3])} ${t('hSalesWord')}</small>`) : '')
+    + (d.p[6] ? line(t('hHouses'), `${perSqm(d.p[6])} <small>· ${number(d.p[5])} ${t('hSalesWord')}</small>`) : '')
+    + line(t('hPricePaidShort'), `${pounds(d.p[2])}${priceGap(H.pricePaid(d), ref && H.pricePaid(ref), 'regionMedian')}`)
+    + `</dl><p class="note">${t('hPriceNote')}</p>` : '';
+  const rents = d.r ? `<p class="sub">${t('hRents')} (${HOUSING_YEARS('rent')})</p><dl class="facts">`
+    + line(t('hRentShort'), `${pounds(d.r[0])}${t('perMonth')}${priceGap(d.r[0], ref && H.rent(ref), 'regionAvg')}${d.r[6] === null ? '' : `<br><small>${d.r[6] > 0 ? '+' : ''}${number(d.r[6], 1)} % ${t('overYear')}</small>`}`)
+    + line(t('hRentSqmShort'), `${pounds(H.rentSqm(d), 1)}/m²${t('perMonth')} <small>(${t('estimate')})</small>`)
+    + `</dl><table class="series"><tr><th>${t('hBedrooms')}</th>${['1', '2', '3', '4+'].map((b) => `<th>${b}</th>`).join('')}</tr><tr><td></td>${d.r.slice(1, 5).map((v) => `<td>${pounds(v)}</td>`).join('')}</tr></table>`
+    + `<p class="note">${t('hRentNote')}</p>` : kind === 'communes' ? `<p class="note">${t('hRentNone')}</p>` : '';
+  return prices + rents + `<p class="sub">${t('hStock')}</p><dl class="facts">`
     + line(t('hTotal'), number(total))
     + line(t('hFlats'), withGap('flats', share(d.vt[0], total)))
     + line(t('hHouses'), withGap('houses', share(d.vt[1] + d.vt[2] + d.vt[3] + d.vt[4], total))
@@ -145,7 +184,7 @@ function housingSectionHtml(d, kind) {
 function housingLinesHtml(d) {
   if (!d) return '';
   const H = HOUSING;
-  return `${t('hDwellings')} : ${number(H.dwellings(d))} (${t('hFlats').toLowerCase()} ${housingPct(H.flats(d))}, ${t('hHouses').toLowerCase()} ${housingPct(H.houses(d))})<br>`
+  return `${d.p ? `${t('hPricePopup')} : ${perSqm(d.p[1])} · ${number(d.p[0])} ${t('hSalesWord')}<br>` : ''}${t('hDwellings')} : ${number(H.dwellings(d))} (${t('hFlats').toLowerCase()} ${housingPct(H.flats(d))}, ${t('hHouses').toLowerCase()} ${housingPct(H.houses(d))})<br>`
     + `${t('hTenureShort')} : ${t('hOwned').toLowerCase()} ${housingPct(H.owned(d))}, ${t('hSocial').toLowerCase()} ${housingPct(H.social(d))}, ${t('hPrivate').toLowerCase()} ${housingPct(H.private(d))}<br>`
     + `${t('hBedsAvg')} : ${number(H.beds(d), 1)} · ${t('hPre1919Short')} : ${housingPct(H.pre1919(d))}<br>`
     + (d.f ? `${t('hFloorShort')} : ${housingArea(H.floor(d))} · ${t('hRatingACPopup')} : ${housingPct(H.ratingAC(d))}<br>` : '')
@@ -164,7 +203,7 @@ function housingLinesHtml(d) {
   let outlines;
 
   function fillIndicators() {
-    const value = indicatorSelect.value || 'flats';
+    const value = indicatorSelect.value || 'price';
     indicatorSelect.innerHTML = HOUSING_INDICATORS.map(([key, label]) => `<option value="${key}"${key === value ? ' selected' : ''}>${t(label)}</option>`).join('');
   }
 
@@ -178,8 +217,11 @@ function housingLinesHtml(d) {
     options.hidden = !box.checked;
     remove();
     if (!box.checked) return;
-    const level = levelSelect.value;
     const key = indicatorSelect.value;
+    // Loyers : publiés par borough seulement
+    [...levelSelect.options].forEach((o) => { o.disabled = key.startsWith('rent') && o.value !== 'communes'; });
+    if (key.startsWith('rent')) levelSelect.value = 'communes';
+    const level = levelSelect.value;
     const [, label, unit] = HOUSING_INDICATORS.find(([k]) => k === key);
     await housingReady;
     let features;
@@ -193,35 +235,26 @@ function housingLinesHtml(d) {
     const values = features.map(valueOf).filter((v) => v !== null).sort((a, b) => a - b);
     const scale = classScale(values, COLORS, { minStep: unit === '' ? 0.1 : 1, max: unit === '%' ? 100 : Infinity });
     const colorOf = (v) => (v === null ? '#d1d5db' : scale.colorOf(v));
-    const format = (v) => (unit === '%' ? housingPct(v) : unit === 'm²' ? `${number(Math.round(v))} m²` : number(v, 1));
+    const format = (v) => (unit === '%' ? housingPct(v) : unit === 'm²' ? `${number(Math.round(v))} m²` : unit === '£' ? pounds(v, key === 'rentSqm' ? 1 : 0) : number(v, 1));
     const nameOf = (f) => (level === 'communes' ? communeName(f.properties) : level === 'quartiers' ? quarterName(f.properties) : f.properties.nom[lang] || f.properties.nom.fr);
     remove();
     layer = L.geoJSON({ type: 'FeatureCollection', features }, {
-      pane: 'housing',
+      pane: 'housing', ...areaRenderer('housing', level),
       // Couleurs fondues avec le fond (style.css, mix-blend-mode) : rues et noms restent lisibles
       style: (f) => ({ color: '#fff', weight: level === 'communes' ? 1 : 0.5, opacity: 0.6, fillOpacity: 0.75, fillColor: colorOf(valueOf(f)) }),
       onEachFeature: (f, l) => l.bindTooltip(() => `<b>${nameOf(f)}</b><br>${t(label)} : ${format(valueOf(f))}`, { sticky: true }),
     }).addTo(map);
     if (level !== 'communes') {
-      outlines = L.geoJSON(communesLayer.toGeoJSON(), { pane: 'housing', interactive: false, style: { color: '#111827', weight: 1.6, fill: false } }).addTo(map);
+      outlines = L.geoJSON(communesLayer.toGeoJSON(), { pane: 'housing', ...areaRenderer('housing', level), interactive: false, style: { color: '#111827', weight: 1.6, fill: false } }).addTo(map);
     }
-    mapLegend.setTheme(`${t(label)}<br>${t(`hLevel_${level}`)}, ${HOUSING_YEARS(key)}${rangeHtml(values, format)}`, scale.classes(unit ? ` ${unit}` : ''));
+    mapLegend.setTheme(`${t(label)}<br>${t(`hLevel_${level}`)}, ${HOUSING_YEARS(key)}${rangeHtml(values, format)}`, scale.classes(unit && unit !== '£' ? ` ${unit}` : ''));
   }
 
-  // Une seule couche colore la carte à la fois : population, criminalité ou logement
-  function exclusive() {
-    if (!box.checked) return;
-    ['show-pop', 'show-crime'].forEach((id) => { if (checkbox(id).checked) checkbox(id).click(); });
-  }
   box.addEventListener('change', () => {
-    exclusive();
     if (!box.checked) mapLegend.setTheme();
     render().catch(console.error);
   });
   [levelSelect, indicatorSelect].forEach((el) => el.addEventListener('change', () => render().catch(console.error)));
-  ['show-pop', 'show-crime'].forEach((id) => checkbox(id).addEventListener('change', () => {
-    if (checkbox(id).checked && box.checked) { box.checked = false; remove(); options.hidden = true; }
-  }));
   fillIndicators();
   onLanguage(() => { fillIndicators(); if (box.checked) render().catch(console.error); });
   onTerritory(() => { if (box.checked) render().catch(console.error); });

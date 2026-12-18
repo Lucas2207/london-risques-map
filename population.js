@@ -71,7 +71,7 @@ let popLayer;
     const scale = classScale(all, QUARTER_COLORS);
     const spill = !sectors && selectedCommune ? quartersOverlapping(selectedCommune) : new Set();
     quarters = L.geoJSON(data, {
-      pane: 'quarters',
+      pane: 'quarters', ...areaRenderer('quarters', sectors ? 'secteurs' : 'quartiers'),
       // Commune choisie : seuls ses quartiers sont affichés
       filter: (f) => inTerritory(f.properties) && (!selectedCommune || (sectors ? f.properties.commune === selectedCommune : spill.has(f.properties.code))),
       style: (f) => ({

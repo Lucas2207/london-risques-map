@@ -131,7 +131,18 @@ let pickTerritory = () => false; // remplacé ici ; appelé par les noms cliquab
       const value = (c, key) => { const d = c.territory.housing?.(); return d ? HOUSING[key](d) : null; };
       list.push({ group: t('housing'), plain: true });
       list.push({ label: t('hDwellings'), values: all.map((c) => value(c, 'dwellings')), digits: 0 });
-      HOUSING_INDICATORS.forEach(([key, label, unit]) => list.push({ label: t(label), values: all.map((c) => value(c, key)), digits: unit === '' ? 1 : 0, vs: true }));
+      HOUSING_INDICATORS.forEach(([key, label, unit]) => list.push({ label: t(label), values: all.map((c) => value(c, key)), digits: unit === '' || key === 'rentSqm' ? 1 : 0, vs: true }));
+    }
+    // Écoles et commerces alimentaires (relevé actuel)
+    if (state.mode === 'territories' && Object.values(AMENITIES).every((def) => def.counts)) {
+      const LEVELS = { commune: 'communes', quarter: 'quartiers', sector: 'secteurs', region: 'ensembles' };
+      const counts = (c, id) => amenityCounts(id, LEVELS[c.territory.type], c.territory.code);
+      list.push({ group: t('amenitiesTitle'), plain: true });
+      Object.entries(AMENITIES).forEach(([id, def]) => {
+        list.push({ label: t(def.title), values: all.map((c) => amenityTotal(counts(c, id))), digits: 0 });
+        list.push({ label: `${t(def.title)}, ${t('per10k').toLowerCase()}`, values: all.map((c) => { const people = c.territory.popAt(c.year); return people ? (amenityTotal(counts(c, id)) / people) * 1e4 : null; }), digits: 1, vs: true });
+      });
+      list.push({ label: t('shop_supermarche'), values: all.map((c) => counts(c, 'shops')[0]), digits: 0 });
     }
     return list;
   }
@@ -526,7 +537,7 @@ let pickTerritory = () => false; // remplacé ici ; appelé par les noms cliquab
 
   onLanguage(() => { if (!side.hidden) buildSide(); render(); });
   onAverage(() => { if (!side.hidden) buildSide(); render(); });
-  document.addEventListener('housing-ready', () => { if (!panel.hidden) render(); });
+  ['housing-ready', 'amenities-ready'].forEach((name) => document.addEventListener(name, () => { if (!panel.hidden) render(); }));
   // Petite couronne retirée : ses communes et IRIS quittent la comparaison ; les totaux « ensemble » changent de territoire
   onTerritory(() => {
     state.chosen = state.chosen.filter((id) => typeOf(id) === 'region' || typeOf(id) === 'quarter' || find(id));

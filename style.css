@@ -139,6 +139,12 @@ select, input[type="search"] { width: 100%; margin: 3px 0; padding: 5px 6px; bor
 :root[data-theme="dark"] .map-label.airport .label-inner, #map.satellite .map-label.airport .label-inner { color: #ffb4ab; }
 :root[data-theme="dark"] .map-label.station .label-inner, #map.satellite .map-label.station .label-inner { color: #b9d6ff; }
 .swatch.transport { border-top: 3px solid; }
+/* Écoles, commerces : même fondu que le logement */
+.leaflet-amenityAreas-pane { mix-blend-mode: multiply; }
+:root[data-theme="dark"] .leaflet-amenityAreas-pane { mix-blend-mode: normal; opacity: .62; }
+.commune-card table.wards td:first-child, .commune-card table.wards th:first-child { text-align: left; }
+/* Destination des grands axes */
+.axis-sign span { display: inline-block; transform: translate(-50%, -50%); white-space: nowrap; padding: 2px 7px; border-radius: 4px; background: #1d4ed8; border: 1.5px solid #fff; box-shadow: 0 1px 3px rgba(0,0,0,.4); color: #fff; font-size: 11px; }
 /* Couche logement : couleurs multipliées avec le fond (rues et noms visibles) ; thème sombre : simple transparence */
 .leaflet-housing-pane { mix-blend-mode: multiply; }
 :root[data-theme="dark"] .leaflet-housing-pane { mix-blend-mode: normal; opacity: .62; }

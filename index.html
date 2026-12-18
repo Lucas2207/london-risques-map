@@ -93,6 +93,50 @@
         <p class="note" data-i18n="hLayerNote"></p>
       </details>
       <details>
+        <summary data-i18n="schools"></summary>
+        <label><input type="checkbox" id="show-schools"> <span data-i18n="schoolsPoints"></span></label>
+        <label><input type="checkbox" id="count-schools"> <span data-i18n="schoolsCount"></span></label>
+        <div id="schools-options" hidden>
+          <select id="schools-kind" data-i18n-aria="amenityKind"></select>
+          <div id="schools-area-options" hidden>
+            <select id="schools-level" data-i18n-aria="hLevel">
+              <option value="quartiers" data-i18n="hLevel_quartiers"></option>
+              <option value="communes" data-i18n="hLevel_communes"></option>
+              <option value="secteurs" data-i18n="hLevel_secteurs"></option>
+            </select>
+            <select id="schools-metric" data-i18n-aria="amenityMetric">
+              <option value="count" data-i18n="countWord"></option>
+              <option value="rate" data-i18n="per10k"></option>
+              <option value="km2" data-i18n="perKm2"></option>
+            </select>
+          </div>
+        </div>
+        <p class="note" data-i18n="schoolsNote"></p>
+        <p class="note" id="schools-updated"></p>
+      </details>
+      <details>
+        <summary data-i18n="shops"></summary>
+        <label><input type="checkbox" id="show-shops"> <span data-i18n="shopsPoints"></span></label>
+        <label><input type="checkbox" id="count-shops"> <span data-i18n="shopsCount"></span></label>
+        <div id="shops-options" hidden>
+          <select id="shops-kind" data-i18n-aria="amenityKind"></select>
+          <div id="shops-area-options" hidden>
+            <select id="shops-level" data-i18n-aria="hLevel">
+              <option value="quartiers" data-i18n="hLevel_quartiers"></option>
+              <option value="communes" data-i18n="hLevel_communes"></option>
+              <option value="secteurs" data-i18n="hLevel_secteurs"></option>
+            </select>
+            <select id="shops-metric" data-i18n-aria="amenityMetric">
+              <option value="count" data-i18n="countWord"></option>
+              <option value="rate" data-i18n="per10k"></option>
+              <option value="km2" data-i18n="perKm2"></option>
+            </select>
+          </div>
+        </div>
+        <p class="note" data-i18n="shopsNote"></p>
+        <p class="note" id="shops-updated"></p>
+      </details>
+      <details>
         <summary data-i18n="policeZones"></summary>
         <label><input type="checkbox" id="show-police"> <span data-i18n="police"></span></label>
       </details>
@@ -204,6 +248,10 @@
       <details>
         <summary data-i18n="industrialRisks"></summary>
         <label><input type="checkbox" id="chk-seveso"> <span data-i18n="seveso"></span></label>
+        <label><input type="checkbox" id="chk-chem"> <span data-i18n="chemSites"></span></label>
+        <label><input type="checkbox" id="chk-fuel"> <span data-i18n="fuelStations"></span></label>
+        <label><input type="checkbox" id="chk-dryclean"> <span data-i18n="dryCleaners"></span></label>
+        <p class="note" data-i18n="chemNote"></p>
         <label><input type="checkbox" id="chk-landfills"> <span data-i18n="activeLandfills"></span></label>
         <p class="note" data-i18n="activeLandfillsNote"></p>
         <label hidden><input type="checkbox" id="chk-seveso-zones"> <span data-i18n="sevesoZones"></span></label><!-- zones de consultation du HSE non publiées en données ouvertes -->
@@ -227,6 +275,13 @@
         <p class="note" id="transport-note"></p>
       </details>
       <h3 class="group" data-i18n="groupCrisis"></h3>
+      <details>
+        <summary data-i18n="axes"></summary>
+        <label><input type="checkbox" id="axes-road"> <span data-i18n="axesRoad"></span></label>
+        <label><input type="checkbox" id="axes-rail"> <span data-i18n="axesRail"></span></label>
+        <label><input type="checkbox" id="axes-air"> <span data-i18n="axesAir"></span></label>
+        <p class="note" data-i18n="axesNote"></p>
+      </details>
       <details>
         <summary data-i18n="crisisSummary"></summary>
         <label><input type="checkbox" id="chk-power"> <span data-i18n="power"></span></label>
@@ -256,6 +311,11 @@
           <li><a href="https://uk-air.defra.gov.uk/data/laqm-background-home" target="_blank" rel="noopener" data-i18n="srcAir"></a></li>
           <li><a href="https://www.gov.uk/government/publications/strategic-noise-mapping-2022" target="_blank" rel="noopener" data-i18n="srcNoise"></a></li>
           <li><a href="https://www.data.gov.uk/dataset/cb7ae6f0-4be6-4935-9277-47e5ce24a11f/road-safety-data" target="_blank" rel="noopener" data-i18n="srcAccidents"></a></li>
+          <li><a href="https://www.gov.uk/government/statistical-data-sets/price-paid-data-downloads" target="_blank" rel="noopener" data-i18n="srcPrices"></a></li>
+          <li><a href="https://www.ons.gov.uk/economy/inflationandpriceindices/datasets/priceindexofprivaterentsukmonthlypricestatistics" target="_blank" rel="noopener" data-i18n="srcRents"></a></li>
+          <li><a href="https://get-information-schools.service.gov.uk" target="_blank" rel="noopener" data-i18n="srcSchools"></a></li>
+          <li><a href="https://ratings.food.gov.uk" target="_blank" rel="noopener" data-i18n="srcShops"></a></li>
+          <li><a href="https://www.data.gov.uk/dataset/environmental-permitting-regulations-industrial-sites1" target="_blank" rel="noopener" data-i18n="srcChem"></a></li>
           <li><a href="https://www.data.gov.uk/dataset/ad695596-d71d-4cbb-8e32-99108371c0ee/permitted-waste-sites-authorised-landfill-site-boundaries" target="_blank" rel="noopener" data-i18n="srcActiveLandfills"></a></li>
           <li><a href="https://notifications.hse.gov.uk/COMAH2015/Search.aspx" target="_blank" rel="noopener" data-i18n="srcSeveso"></a></li>
           <li><a href="https://www.onr.org.uk" target="_blank" rel="noopener" data-i18n="srcNuclear"></a></li>
@@ -334,6 +394,7 @@
   <script src="labels.js"></script>
   <script src="population.js"></script>
   <script src="housing.js"></script>
+  <script src="amenities.js"></script>
   <script src="criminalite.js"></script>
   <script src="air.js"></script>
   <script src="noise.js"></script>
@@ -344,6 +405,7 @@
   <script src="transport.js"></script>
   <script src="zones.js"></script>
   <script src="risques.js"></script>
+  <script src="axes.js"></script>
   <script src="split.js"></script>
   <script src="country.js"></script>
   <script src="address.js"></script>

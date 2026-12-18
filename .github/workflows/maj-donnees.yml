@@ -1,0 +1,37 @@
+# Mise à jour automatique des écoles, commerces, stations-service, pressings et loyers. Modèle conservé dans le dépôt source ;
+# build_site.py le copie dans le dépôt du site, où il tourne. Chaque lundi ; ne publie que si les données ont changé et passent les contrôles.
+name: Mise à jour des données
+on:
+  schedule:
+    - cron: '37 11 * * 1' # lundi, 11 h 37 UTC
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency: maj-donnees
+jobs:
+  maj:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q shapely numpy pyproj osmium openpyxl
+      - name: Chercher de nouvelles données
+        id: maj
+        run: python -u scripts/maj_donnees.py
+      - name: Publier
+        if: always() && steps.maj.outputs.change == 'oui'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/processed
+          git commit -m 'Écoles, commerces et loyers : mise à jour automatique'
+          git pull --rebase
+          git push
+          # Un envoi fait par une action ne relance pas GitHub Pages tout seul
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"

@@ -14,6 +14,9 @@ const riskApi = {};
   const PIPES = { gaz: '#1b9e77', hydrocarbures: '#7570b3', chimie: '#d95f02' };
   // Décharges autorisées : couleur = nature des déchets, remplissage = état du permis
   const LANDFILL = { dangereux: '#b91c1c', non_inertes: '#9a3412', inertes: '#78716c' };
+  // Sites chimiques sous permis (Environment Agency), stations-service et pressings
+  const CHEM = { chimie: '#7e22ce', dechets_dangereux: '#b91c1c', metaux: '#0f766e', incineration: '#c2410c' };
+  const NEARBY = { station: '#ca8a04', pressing: '#db2777' };
   const LEVEL = { haut: '#c0392b', bas: '#f59e0b', inconnu: '#7f8c8d' };
   // Périmètre du plan particulier d'intervention (PPI) des centrales françaises de la Manche : rayon publié par Géorisques
   const NUC = { ppi: { color: '#c2410c', weight: 1.4, dashArray: '6 5', fillColor: '#f97316', fillOpacity: 0.15 } };
@@ -21,13 +24,14 @@ const riskApi = {};
   // Couches nationales (cadrage sur le Royaume-Uni) et régionales (cadrage sur ~120 km autour de Londres)
   const NATIONAL = ['chk-seveso', 'chk-seveso-zones', 'chk-nuclear', 'chk-nuclear-zones'];
   const REGIONAL = ['chk-power', 'chk-subs', 'chk-lines', 'chk-water', 'chk-pipelines'];
-  const WIDE = [...NATIONAL, ...REGIONAL, 'chk-quake', 'show-air', 'chk-landfills'];
+  const WIDE = [...NATIONAL, ...REGIONAL, 'chk-quake', 'show-air', 'chk-landfills', 'chk-chem', 'axes-road', 'axes-rail', 'axes-air'];
   // [identifiant de case, groupe, clé du libellé]
   const DEFS = [
     ['chk-flood25', 'naturalRisks', 'flood25'], ['chk-flood100', 'naturalRisks', 'flood100'], ['chk-flood1000', 'naturalRisks', 'flood1000'],
     ['chk-quarries', 'naturalRisks', 'quarries'], ['chk-gypsum', 'naturalRisks', 'gypsum'],
     ['chk-quake', 'naturalRisks', 'quake'],
-    ['chk-seveso', 'industrialRisks', 'seveso'], ['chk-landfills', 'industrialRisks', 'activeLandfills'], ['chk-seveso-zones', 'industrialRisks', 'sevesoZones'], ['chk-pipelines', 'industrialRisks', 'pipelines'],
+    ['chk-seveso', 'industrialRisks', 'seveso'], ['chk-chem', 'industrialRisks', 'chemSites'], ['chk-fuel', 'industrialRisks', 'fuelStations'], ['chk-dryclean', 'industrialRisks', 'dryCleaners'],
+    ['chk-landfills', 'industrialRisks', 'activeLandfills'], ['chk-seveso-zones', 'industrialRisks', 'sevesoZones'], ['chk-pipelines', 'industrialRisks', 'pipelines'],
     ['chk-power', 'industrialRisks', 'power'], ['chk-subs', 'industrialRisks', 'subs'], ['chk-lines', 'industrialRisks', 'lines'], ['chk-water', 'industrialRisks', 'waterSites'],
     ['chk-nuclear', 'industrialRisks', 'nuclear'], ['chk-nuclear-zones', 'industrialRisks', 'nuclearZones'],
   ];
@@ -59,6 +63,13 @@ const riskApi = {};
       const color = f.properties.kind === 'mixte' ? MIXED : UNDERGROUND[kind][0];
       return { color, weight: 1, fillColor: color, fillOpacity: 0.35, dashArray: f.properties.kind === 'gypse' ? '4 3' : f.properties.kind === 'mixte' ? '2 3' : null };
     } });
+
+  // Stations-service et pressings du territoire choisi (OpenStreetMap)
+  const nearby = async (kind) => L.layerGroup((await load('chimie_proximite')).filter(({ properties: p }) => p.kind === kind
+    && communes.some((c) => c.properties.NISCODE === p.borough)).map(({ geometry, properties: p }) => L.circleMarker(
+    [geometry.coordinates[1], geometry.coordinates[0]], { pane: 'riskMarkers', radius: 4.5, color: '#fff', weight: 1, fillColor: NEARBY[kind], fillOpacity: 0.95 },
+  ).bindPopup(() => `<b>${p.nom || t(`near_${kind}`)}</b><br>${t(`near_${kind}`)}${p.gpl ? ` · ${t('lpg')}` : ''}<br><p class="note">${t(`near_${kind}_note`)}</p>`
+    + `<small><a href="https://www.openstreetmap.org/${p.osm}" target="_blank" rel="noopener">OpenStreetMap</a></small>`, { maxWidth: 300 })));
 
   const builders = {
     async flood(level) {
@@ -96,6 +107,14 @@ const riskApi = {};
           .bindPopup(() => `<b>${p.nom}</b><br>${t(`lf_${p.dechets}`)}<br>${t(`lf_${p.etat}`)}${p.lieu ? ` – ${p.lieu}` : ''}<br>`
             + `${row(t('operator'), p.exploitant)}${row(t('lfPermit'), p.permis ? `${p.permis}${p.depuis ? ` (${p.depuis})` : ''}` : '')}${row(t('lfType'), p.type)}${km(p)}`, { maxWidth: 320 }) });
     },
+    async chem() {
+      return L.layerGroup((await load('chimie_sites')).map(({ geometry, properties: p }) => L.circleMarker(
+        [geometry.coordinates[1], geometry.coordinates[0]], { pane: 'riskMarkers', radius: 6.5, color: '#fff', weight: 1.2, fillColor: CHEM[p.kind], fillOpacity: 0.95 },
+      ).bindPopup(() => `<b>${p.nom || t(`chem_${p.kind}`)}</b><br>${t(`chem_${p.kind}`)}${p.lieu ? ` – ${p.lieu}` : ''}<br>`
+        + `${p.activites.length ? `${t('activity')} : ${p.activites.map((a) => t(`act_${a}`)).join(', ')}<br>` : ''}${row(t('operator'), p.exploitant)}${row(t('lfPermit'), p.permis)}`, { maxWidth: 320 })));
+    },
+    async fuel() { return nearby('station'); },
+    async dryclean() { return nearby('pressing'); },
     // Anciennes décharges (Environment Agency)
     async quarries() { return underground('carriere'); },
     async gypsum() { return underground('gypse'); },
@@ -152,6 +171,7 @@ const riskApi = {};
   const building = {};
   const buildOnce = (id) => { building[id] = building[id] || builderOf(id)(); return building[id]; };
 
+  riskApi.updateMask = () => { map.getPane('mask').style.opacity = WIDE.some((key) => checkbox(key).checked) ? 0 : 1; };
   const fitted = {};
   async function apply(id) {
     const on = checkbox(id).checked;
@@ -170,7 +190,7 @@ const riskApi = {};
     if (on && NATIONAL.includes(id) && !fitted.france && !selectedCommune) { fitted.france = true; map.fitBounds(FRANCE, { padding: [20, 20] }); }
     if (on && REGIONAL.includes(id) && !fitted.around && !selectedCommune) { fitted.around = true; map.fitBounds(AROUND, { padding: [20, 20] }); }
     // Hors de Londres, le voile qui grise l'extérieur de la ville serait gênant
-    map.getPane('mask').style.opacity = WIDE.some((key) => checkbox(key).checked) ? 0 : 1;
+    riskApi.updateMask();
     mapLegend.refresh();
     document.dispatchEvent(new Event('risks-changed'));
   }
@@ -197,6 +217,9 @@ const riskApi = {};
       on('chk-seveso') ? dot(LEVEL.haut, t('seuil_haut')) + dot(LEVEL.bas, t('seuil_bas')) : '',
       ...Object.entries(UNDERGROUND).filter(([, [, key]]) => on(`chk-${key}`)).map(([, [color, key]]) => dot(color, t(key), 'fill')),
       on('chk-quarries') || on('chk-gypsum') ? dot(MIXED, t('undergroundMixed'), 'fill') : '',
+      on('chk-chem') ? Object.entries(CHEM).map(([k, color]) => dot(color, t(`chem_${k}`))).join('') : '',
+      on('chk-fuel') ? dot(NEARBY.station, t('near_station')) : '',
+      on('chk-dryclean') ? dot(NEARBY.pressing, t('near_pressing')) : '',
       on('chk-landfills') ? Object.entries(LANDFILL).map(([k, color]) => dot(color, t(`lf_${k}`), 'fill')).join('')
         + `<div><i class="swatch fill" style="background:rgba(120,113,108,.5);border:1.6px solid #78716c"></i><span>${t('lf_vigueur')}</span></div>`
         + `<div><i class="swatch fill" style="background:rgba(120,113,108,.12);border:1.4px dashed #78716c"></i><span>${t('lf_fermeture')}</span></div>` : '',
@@ -220,13 +243,14 @@ const riskApi = {};
   const count = (name, geometry, test) => (data[name] || []).filter((f) => inGeometry(f.geometry.coordinates, geometry) && test(f.properties)).length;
   riskApi.sectionHtml = (commune) => {
     const geometry = (commune.layer ? commune.layer.feature : commune).geometry;
-    load('seveso_sites').then(() => load('electricite')).then(() => load('sous_sol')).then(() => load('decharges_actives')).then(() => { if (!riskApi.counted) { riskApi.counted = true; document.dispatchEvent(new Event('risks-changed')); } });
+    load('seveso_sites').then(() => load('electricite')).then(() => load('sous_sol')).then(() => load('decharges_actives')).then(() => load('chimie_sites')).then(() => load('chimie_proximite')).then(() => { if (!riskApi.counted) { riskApi.counted = true; document.dispatchEvent(new Event('risks-changed')); } });
     const box = ([id, , label]) => `<label><input type="checkbox" data-risk="${id}"${checkbox(id).checked ? ' checked' : ''}> ${t(label)}</label>`;
     const here = data.seveso_sites && data.electricite
       ? `<p class="note">${t('sevesoIn')} : ${count('seveso_sites', geometry, () => true)} · ${t('subs')} : ${count('electricite', geometry, (p) => p.kind === 'poste')}`
         + ` · ${t('power')} : ${count('electricite', geometry, (p) => p.kind === 'centrale')}`
         + ` · ${t('quarries')} / ${t('gypsum')} : ${(data.sous_sol || []).some((f) => intersects(f.geometry, geometry)) ? '✓' : '—'}`
-        + `${data.decharges_actives ? ` · ${t('lfIn')} : ${data.decharges_actives.filter((f) => intersects(f.geometry, geometry)).length}` : ''}</p>` : '';
+        + `${data.decharges_actives ? ` · ${t('lfIn')} : ${data.decharges_actives.filter((f) => intersects(f.geometry, geometry)).length}` : ''}`
+        + `${data.chimie_sites && data.chimie_proximite ? ` · ${t('chemShort')} : ${count('chimie_sites', geometry, () => true)} · ${t('fuelStations')} : ${count('chimie_proximite', geometry, (p) => p.kind === 'station')} · ${t('near_pressingPlural')} : ${count('chimie_proximite', geometry, (p) => p.kind === 'pressing')}` : ''}</p>` : '';
     return `<p class="note">${t('riskScope')}</p>${here}<h4>${t('naturalRisks')}</h4>${DEFS.filter((d) => d[1] === 'naturalRisks').map(box).join('')}`
       + `<h4>${t('industrialRisks')}</h4>${DEFS.filter((d) => d[1] === 'industrialRisks').map(box).join('')}`;
   };
@@ -234,7 +258,7 @@ const riskApi = {};
   onLanguage(() => mapLegend.refresh());
   // Anciennes décharges : dépendent du territoire, couches reconstruites
   onTerritory(() => {
-    ['chk-quarries', 'chk-gypsum'].forEach((id) => {
+    ['chk-quarries', 'chk-gypsum', 'chk-fuel', 'chk-dryclean'].forEach((id) => {
       if (layers[id]) map.removeLayer(layers[id]);
       delete layers[id];
       delete building[id];

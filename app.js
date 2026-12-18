@@ -41,11 +41,26 @@ const COMMUNE_STYLE = { color: '#34495e', weight: 1.4, fillColor: '#4a78c2', fil
 const HOVER_STYLE = { weight: 3, fillOpacity: 0.18 };
 const checkbox = (id) => document.getElementById(id);
 
+// Une seule couche colore les zones à la fois : en cocher une décoche les autres
+const COLOUR_BOXES = ['show-pop', 'show-crime', 'show-housing', 'count-schools', 'count-shops'];
+document.addEventListener('change', (e) => {
+  if (!COLOUR_BOXES.includes(e.target.id) || !e.target.checked) return;
+  COLOUR_BOXES.forEach((id) => { if (id !== e.target.id && checkbox(id)?.checked) checkbox(id).click(); });
+}, true);
+
+// LSOA (près de 5 000 formes) : dessinées sur un canevas par volet ; en SVG, le navigateur laisse parfois des parties de la carte vides
+const canvasOf = {};
+const areaRenderer = (pane, level) => {
+  if (level !== 'secteurs') return {};
+  canvasOf[pane] = canvasOf[pane] || L.canvas({ pane, padding: 0.3 });
+  return { renderer: canvasOf[pane] };
+};
+
 // Échelle de couleurs commune (logement, population, criminalité, cartes côte à côte) : classes de même largeur à bornes rondes,
 // réparties entre le 5e centile et « top » ; première et dernière classes ouvertes pour les valeurs extrêmes.
 // Pas de quantiles : ils réunissent des valeurs très différentes et en séparent de presque égales.
 // values : toutes les valeurs (nulles écartées) ; palette : couleurs ; minStep : plus petit pas ; max : bornes strictement inférieures.
-function classScale(values, palette, { top = 0.95, minStep = 0, max = Infinity } = {}) {
+function classScale(values, palette, { top = 0.95, minStep = 0, max = Infinity, whole = false } = {}) {
   const all = values.filter((v) => v !== null && v !== undefined && !Number.isNaN(v)).sort((a, b) => a - b);
   const at = (q) => all[Math.round(q * (all.length - 1))];
   const inner = palette.length - 2;
@@ -63,11 +78,14 @@ function classScale(values, palette, { top = 0.95, minStep = 0, max = Infinity }
   // Moins de classes que de couleurs : couleurs étalées sur toute la palette
   const colors = Array.from({ length: limits.length + 1 }, (_, i) => palette[limits.length ? Math.round((i * (palette.length - 1)) / limits.length) : Math.floor(palette.length / 2)]);
   const text = (l) => number(l, 2);
+  // Nombres entiers (whole) : « 2 – 3 » puis « 4 – 5 », et « 1 » seul quand la classe ne contient qu'une valeur
+  const wholeLabel = (from, to) => (from === to ? text(from) : `${text(from)} – ${text(to)}`);
   return {
     limits,
     colorOf: (v) => colors[limits.filter((l) => v >= l).length],
     // [[couleur, « 80 – 100 m² »], …] pour la légende
-    classes: (suffix = '') => colors.map((color, i) => [color, !limits.length ? (all.length ? `${text(all[0])}${suffix}` : '—')
+    classes: (suffix = '') => colors.map((color, i) => [color, whole && limits.length && i < limits.length
+      ? wholeLabel(i ? limits[i - 1] : 0, limits[i] - 1) : !limits.length ? (all.length ? `${text(all[0])}${suffix}` : '—')
       : i === 0 ? `< ${text(limits[0])}${suffix}` : i === limits.length ? `≥ ${text(limits[i - 1])}${suffix}` : `${text(limits[i - 1])} – ${text(limits[i])}${suffix}`]),
   };
 }
@@ -172,6 +190,7 @@ function quarterPopup(p) {
     + `${t('area')} : ${number(p.superficie, 2)} km²<br>`
     + `${stopsOf('quartiers', String(p.code)) ? `${stopsLine(stopsOf('quartiers', String(p.code)))}<br>` : ''}`
     + `${typeof housingOf === 'function' && housingOf('quartiers', String(p.code)) ? `${housingLinesHtml(housingOf('quartiers', String(p.code)))}<small>${t('hWardNote')}</small><br>` : ''}`
+    + `${typeof amenityLinesHtml === 'function' ? amenityLinesHtml(String(p.code)) : ''}`
     + `${commune ? `${policeHtml(commune.properties.POLICEZONE, String(p.code))}<br>` : ''}<small>${t('srcQuarters')}</small><br>`
     + `<div class="row">${compareButton(`q:${p.code}`)}`
     + `${commune ? `<button type="button" class="action" data-commune="${commune.properties.NISCODE}">${t('zoomCommune')}</button>` : ''}</div>`;
