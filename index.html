@@ -233,17 +233,17 @@
         <label><input type="checkbox" id="chk-flood25"> <span data-i18n="flood25"></span></label>
         <label><input type="checkbox" id="chk-flood100"> <span data-i18n="flood100"></span></label>
         <label><input type="checkbox" id="chk-flood1000"> <span data-i18n="flood1000"></span></label>
-        <p class="note" data-i18n="floodNote"></p>
         <label><input type="checkbox" id="chk-quarries"> <span data-i18n="quarries"></span></label>
         <label><input type="checkbox" id="chk-gypsum"> <span data-i18n="gypsum"></span></label>
-        <p class="note" data-i18n="undergroundNote"></p>
         <label><input type="checkbox" id="chk-quake"> <span data-i18n="quake"></span></label>
         <select id="quake-min" hidden data-i18n-aria="minMagnitude">
           <option value="3" selected>M ≥ 3</option>
           <option value="4">M ≥ 4</option>
           <option value="5">M ≥ 5</option>
         </select>
-        <p class="note" data-i18n="quakeNote"></p>
+        <p class="note"><b data-i18n="floodTitle"></b><br><span data-i18n="floodNote"></span></p>
+        <p class="note"><b data-i18n="landfillTitle"></b><br><span data-i18n="undergroundNote"></span></p>
+        <p class="note"><b data-i18n="quake"></b><br><span data-i18n="quakeNote"></span></p>
       </details>
       <details>
         <summary data-i18n="industrialRisks"></summary>
@@ -251,12 +251,15 @@
         <label><input type="checkbox" id="chk-chem"> <span data-i18n="chemSites"></span></label>
         <label><input type="checkbox" id="chk-fuel"> <span data-i18n="fuelStations"></span></label>
         <label><input type="checkbox" id="chk-dryclean"> <span data-i18n="dryCleaners"></span></label>
-        <p class="note" data-i18n="chemNote"></p>
         <label><input type="checkbox" id="chk-landfills"> <span data-i18n="activeLandfills"></span></label>
-        <p class="note" data-i18n="activeLandfillsNote"></p>
         <label hidden><input type="checkbox" id="chk-seveso-zones"> <span data-i18n="sevesoZones"></span></label><!-- zones de consultation du HSE non publiées en données ouvertes -->
         <label><input type="checkbox" id="chk-pipelines"> <span data-i18n="pipelines"></span></label>
-        <p class="note" data-i18n="industrialNote"></p>
+        <p class="note"><b data-i18n="seveso"></b><br><span data-i18n="comahNote"></span></p>
+        <p class="note"><b data-i18n="chemSites"></b><br><span data-i18n="chemNote"></span></p>
+        <p class="note"><b data-i18n="fuelStations"></b><br><span data-i18n="fuelNote"></span></p>
+        <p class="note"><b data-i18n="dryCleaners"></b><br><span data-i18n="dryNote"></span></p>
+        <p class="note"><b data-i18n="activeLandfills"></b><br><span data-i18n="activeLandfillsNote"></span></p>
+        <p class="note"><b data-i18n="pipelines"></b><br><span data-i18n="industrialNote"></span></p>
       </details>
       <h3 class="group" data-i18n="groupMove"></h3>
       <details>

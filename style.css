@@ -375,3 +375,6 @@ path.leaflet-interactive:focus { outline: none; }
 .compare-table td.change .up { color: #ff4d4f; }
 .compare-table td.change .down { color: #339af0; }
 .compare-table thead th.change { box-shadow: inset 0 4px 0 #9aa3b2, inset 0 -1px 0 var(--line); }
+
+/* Case masquée (couche sans données ouvertes) : le style des libellés l'emportait sur l'attribut hidden */
+label[hidden] { display: none !important; }
