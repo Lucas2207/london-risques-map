@@ -6,7 +6,6 @@ const riskApi = {};
 (() => {
   // (nom FRANCE hérité de la carte de Paris : emprise du pays)
   const FRANCE = L.latLngBounds([49.8, -8.3], [59.0, 2.1]);
-  const AROUND = L.latLngBounds([50.6, -1.9], [52.5, 1.8]); // emprise des couches OpenStreetMap (~120 km autour de Londres)
   // Classes de l'Environment Agency (emboîtées) : risque élevé (≥ 3,3 % par an), moyen et plus (≥ 1 %), faible et plus (≥ 0,1 %) ; mêmes clés que Paris
   const FLOOD = { 25: ['#08519c', 'T_freq'], 100: ['#3182bd', 'T_moy'], 1000: ['#9ecae1', 'T_ext'] };
   // Anciennes décharges : déchets biodégradables (ménagers, industriels…) ou inertes seulement (clés héritées de Paris)
@@ -21,7 +20,7 @@ const riskApi = {};
   // Périmètre du plan particulier d'intervention (PPI) des centrales françaises de la Manche : rayon publié par Géorisques
   const NUC = { ppi: { color: '#c2410c', weight: 1.4, dashArray: '6 5', fillColor: '#f97316', fillOpacity: 0.15 } };
   const VOLT = (kv) => (kv >= 380 ? '#5b21b6' : kv >= 220 ? '#8b5cf6' : '#c4b5fd'); // 400, 275, 132 kV
-  // Couches nationales (cadrage sur le Royaume-Uni) et régionales (cadrage sur ~120 km autour de Londres)
+  // Couches nationales et régionales (~120 km autour de Londres). Cocher une case ne déplace jamais la carte : le bouton « see-belgium » montre le pays
   const NATIONAL = ['chk-seveso', 'chk-seveso-zones', 'chk-nuclear', 'chk-nuclear-zones'];
   const REGIONAL = ['chk-power', 'chk-subs', 'chk-lines', 'chk-water', 'chk-pipelines'];
   const WIDE = [...NATIONAL, ...REGIONAL, 'chk-quake', 'show-air', 'chk-landfills', 'chk-chem', 'axes-road', 'axes-rail', 'axes-air', 'supply-fuel', 'supply-ev'];
@@ -172,7 +171,6 @@ const riskApi = {};
   const buildOnce = (id) => { building[id] = building[id] || builderOf(id)(); return building[id]; };
 
   riskApi.updateMask = () => { map.getPane('mask').style.opacity = WIDE.some((key) => checkbox(key).checked) ? 0 : 1; };
-  const fitted = {};
   async function apply(id) {
     const on = checkbox(id).checked;
     if (on && !layers[id]) layers[id] = await buildOnce(id);
@@ -187,8 +185,6 @@ const riskApi = {};
     }
     // Étendues dans l'ordre : les aléas faibles dessous, les élevés dessus
     [1000, 100, 25].forEach((level) => { const layer = layers[`chk-flood${level}`]; if (layer && map.hasLayer(layer)) layer.bringToFront(); });
-    if (on && NATIONAL.includes(id) && !fitted.france && !selectedCommune) { fitted.france = true; map.fitBounds(FRANCE, { padding: [20, 20] }); }
-    if (on && REGIONAL.includes(id) && !fitted.around && !selectedCommune) { fitted.around = true; map.fitBounds(AROUND, { padding: [20, 20] }); }
     // Hors de Londres, le voile qui grise l'extérieur de la ville serait gênant
     riskApi.updateMask();
     mapLegend.refresh();

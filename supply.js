@@ -85,9 +85,7 @@ let supplyLegend = () => '';
       && (p.kind === 0 || power.value === 'all' || p.fast) && bounds.contains([p.lat, p.lon])), colorOf, popup);
   }
   const update = () => render().catch(console.error);
-  let fitted = false;
   Object.keys(boxes).forEach((id) => checkbox(id).addEventListener('change', () => {
-    if (on(id) && !fitted && !selectedCommune && map.getZoom() < 11) { fitted = true; map.fitBounds([[51.05, -1.0], [51.95, 0.75]], framing()); }
     update();
     mapLegend.refresh();
   }));

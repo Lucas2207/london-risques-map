@@ -13,7 +13,6 @@
   // Pas de modèle ouvert à l'échelle de la rue ici (le London Atmospheric Emissions Inventory n'est pas repris) : grille de 1 km seulement
   const STREET = { pollutants: [], years: [], bbox: [[0, 0], [0, 0]], dir: '' };
   let streetPixels; // { key, ctx, width, height } image courante lue pour l'infobulle
-  let GRID_BOUNDS; // emprise de la grille de 1 km, calculée au chargement
   const COLORS = ['#fff7bc', '#fec44f', '#fe9929', '#d95f0e', '#993404'];
   // Moyennes annuelles (µg/m³) : limite légale du Royaume-Uni (Air Quality Standards Regulations 2010 ; PM2,5 : 20), limite UE à atteindre
   // au 1er janvier 2030 (directive (UE) 2024/2881, pour comparaison avec Paris ; l'Angleterre vise 10 µg/m³ de PM2,5 en 2040) et valeur guide OMS 2021.
@@ -200,7 +199,6 @@
       map.on('mouseout', hideTip);
       legend();
       map.getPane('mask').style.opacity = 0;
-      if (!window.__airStreetFitted) { window.__airStreetFitted = true; map.fitBounds(STREET.bbox, { padding: [10, 10] }); }
       return;
     }
     if (!cells) {
@@ -222,8 +220,6 @@
     map.on('mouseout', hideTip);
     legend();
     map.getPane('mask').style.opacity = 0;
-    GRID_BOUNDS = GRID_BOUNDS || layer.getBounds();
-    if (!window.__airFitted && !selectedCommune) { window.__airFitted = true; map.fitBounds(GRID_BOUNDS, { padding: [20, 20] }); }
   }
 
   // Utilisé par la fenêtre d'adresse : mêmes seuils, mêmes données

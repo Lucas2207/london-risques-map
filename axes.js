@@ -3,7 +3,6 @@
 let axesLegend = () => '';
 (() => {
   const BOXES = { road: 'axes-road', rail: 'axes-rail', air: 'axes-air' };
-  const AROUND = L.latLngBounds([50.75, -1.6], [52.35, 1.4]);
   const CENTRE = L.latLng(51.5074, -0.1278);
   const STYLE = { autoroute: { color: '#1d4ed8', weight: 4 }, nationale: { color: '#15803d', weight: 2.4 }, rail: { color: '#7c2d12', weight: 2.6, dashArray: '7 4' } };
   // Axes dont la destination est écrite sur la carte, à une soixantaine de kilomètres du centre
@@ -11,7 +10,6 @@ let axesLegend = () => '';
   map.createPane('axes').style.zIndex = 397;
   const groups = {};
   const signs = L.layerGroup();
-  let fitted = false;
 
   function drawSigns(features) {
     signs.clearLayers();
@@ -65,7 +63,6 @@ let axesLegend = () => '';
       const layer = groups[key] && await groups[key];
       if (layer) { if (on()) layer.addTo(map); else map.removeLayer(layer); }
     } catch (error) { groups[key] = null; console.error(error); }
-    if (on() && !fitted && !selectedCommune) { fitted = true; map.fitBounds(AROUND, framing()); }
     riskApi.updateMask();
     mapLegend.refresh();
   }));

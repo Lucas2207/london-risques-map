@@ -93,7 +93,6 @@
       labels.addTo(map);
       drawLabels();
       summary.textContent = `${number(list.length)} ${t('accidentsCount')} · ${number(places.length)} ${t('accidentsPlaces')}`;
-      if (map.getZoom() < 11 && !selectedCommune) map.setView([51.5074, -0.1278], 12);
     }).catch(console.error);
   }
   // (pas de zones à forte concentration d'accidents publiées pour Londres)
