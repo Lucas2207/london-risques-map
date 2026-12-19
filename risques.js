@@ -14,8 +14,8 @@ const riskApi = {};
   const PIPES = { gaz: '#1b9e77', hydrocarbures: '#7570b3', chimie: '#d95f02' };
   // Décharges autorisées : couleur = nature des déchets, remplissage = état du permis
   const LANDFILL = { dangereux: '#b91c1c', non_inertes: '#9a3412', inertes: '#78716c' };
-  // Sites chimiques sous permis (Environment Agency), stations-service et pressings
-  const CHEM = { chimie: '#7e22ce', dechets_dangereux: '#b91c1c', metaux: '#0f766e', incineration: '#c2410c' };
+  // Sites industriels à risque (registres de l'Environment Agency), stations-service et pressings
+  const CHEM = { chimie: '#7e22ce', dechets_dangereux: '#b91c1c', metaux: '#0f766e', incineration: '#c2410c', casse: '#65a30d', combustion: '#0369a1', sol: '#713f12' };
   const NEARBY = { station: '#ca8a04', pressing: '#db2777' };
   const LEVEL = { haut: '#c0392b', bas: '#f59e0b', inconnu: '#7f8c8d' };
   // Périmètre du plan particulier d'intervention (PPI) des centrales françaises de la Manche : rayon publié par Géorisques
