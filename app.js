@@ -42,7 +42,7 @@ const HOVER_STYLE = { weight: 3, fillOpacity: 0.18 };
 const checkbox = (id) => document.getElementById(id);
 
 // Une seule couche colore les zones à la fois : en cocher une décoche les autres
-const COLOUR_BOXES = ['show-pop', 'show-crime', 'show-housing', 'count-schools', 'count-shops', 'count-embassies'];
+const COLOUR_BOXES = ['show-pop', 'show-crime', 'show-housing', 'count-schools', 'count-shops', 'count-embassies', 'count-hospitals'];
 document.addEventListener('change', (e) => {
   if (!COLOUR_BOXES.includes(e.target.id) || !e.target.checked) return;
   COLOUR_BOXES.forEach((id) => { if (id !== e.target.id && checkbox(id)?.checked) checkbox(id).click(); });

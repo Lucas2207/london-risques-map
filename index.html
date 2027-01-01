@@ -117,8 +117,24 @@
       <details>
         <summary data-i18n="placeHospitals"></summary>
         <label><input type="checkbox" id="show-hospitals"> <span data-i18n="showHospitals"></span></label>
+        <label><input type="checkbox" id="count-hospitals"> <span data-i18n="hospitalsCount"></span></label>
+        <div id="hospitals-options" hidden>
+          <select id="hospitals-kind" data-i18n-aria="amenityKind"></select>
+          <div id="hospitals-area-options" hidden>
+            <select id="hospitals-level" data-i18n-aria="hLevel">
+              <option value="quartiers" data-i18n="hLevel_quartiers"></option>
+              <option value="communes" data-i18n="hLevel_communes"></option>
+              <option value="secteurs" data-i18n="hLevel_secteurs"></option>
+            </select>
+            <select id="hospitals-metric" data-i18n-aria="amenityMetric">
+              <option value="count" data-i18n="countWord"></option>
+              <option value="rate" data-i18n="per100k"></option>
+              <option value="km2" data-i18n="perKm2"></option>
+            </select>
+          </div>
+        </div>
         <p class="note" id="hospitals-note"></p>
-        <p class="note places-updated"></p>
+        <p class="note" id="hospitals-updated"></p>
       </details>
       <details>
         <summary data-i18n="placeEmbassies"></summary>

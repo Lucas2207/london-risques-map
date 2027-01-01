@@ -1,8 +1,5 @@
-// Hôpitaux, ambassades et consulats (scripts/build_lieux_utiles.py) : points sur la carte, et recherche par nom dans la barre d'adresse.
-const PLACE_COLORS = { urgences: '#dc2626', hopital: '#f97316', prive: '#a16207', psychiatrie: '#9333ea' };
-// Ambassades et consulats : couche dessinée par amenities.js (points et nombre par zone), fiche et recherche ici
-const PLACE_LAYERS = { hospitals: ['urgences', 'hopital', 'prive', 'psychiatrie'] };
-let placeLegend = () => '';
+// Hôpitaux, ambassades et consulats (scripts/build_lieux_utiles.py) : fiches, et recherche par nom dans la barre d'adresse.
+// Points et nombre par zone : amenities.js.
 const placesApi = (() => {
   let data = null;
   const ready = lieuxUtilesReady.then((json) => {
@@ -10,7 +7,7 @@ const placesApi = (() => {
       const p = Object.fromEntries(json.champs.map((name, i) => [name, row[i]]));
       return { ...p, kind: json.genres[p.genre], commune: json.boroughs[p.borough] };
     };
-    data = { points: json.points.map(toPoint), toPoint, updated: json.maj, emergencies: json.urgences };
+    data = { points: json.points.map(toPoint), toPoint, emergencies: json.urgences };
     return data;
   });
   const escape = (text) => String(text ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -28,32 +25,14 @@ const placesApi = (() => {
       + `${p.kind === 'urgences' ? `<p class="note">${t('placeEmergency')}</p>` : ''}`;
   }
 
-  const draws = Object.fromEntries(Object.keys(PLACE_LAYERS).map((id) => [id, pointLayer()]));
-  const on = (id) => checkbox(`show-${id}`).checked;
-  async function draw(id) {
-    if (!on(id)) { draws[id](null); return; }
-    const { points } = await ready;
-    if (!on(id)) return;
-    const inside = new Set(communes.map((c) => c.properties.NISCODE));
-    draws[id](points.filter((p) => PLACE_LAYERS[id].includes(p.kind) && inside.has(p.commune)), (p) => PLACE_COLORS[p.kind], head);
-  }
-  const dated = () => {
-    if (!data) return;
+  // Le mois des passages aux urgences vient des données
+  const hospitalsNote = () => {
     const [year, month] = data.emergencies.split('-').map(Number);
-    document.getElementById('hospitals-note').textContent = t('hospitalsNote').replace('{month}', new Date(year, month - 1, 15).toLocaleDateString(LOCALES[lang], { year: 'numeric', month: 'long' }));
-    const updated = `${t('updatedOn')} ${new Date(data.updated).toLocaleDateString(LOCALES[lang], { year: 'numeric', month: 'long', day: 'numeric' })}. ${t('updatedWeekly')}`;
-    document.querySelectorAll('.places-updated').forEach((note) => { note.textContent = updated; });
+    return t('hospitalsNote').replace('{month}', new Date(year, month - 1, 15).toLocaleDateString(LOCALES[lang], { year: 'numeric', month: 'long' }));
   };
-  Object.keys(PLACE_LAYERS).forEach((id) => {
-    const redraw = () => draw(id).catch(console.error);
-    checkbox(`show-${id}`).addEventListener('change', () => { mapLegend.refresh(); redraw(); });
-    map.on('zoomend', () => { if (on(id)) redraw(); });
-    onTerritory(redraw);
-  });
-  onLanguage(() => { dated(); mapLegend.refresh(); });
-  ready.then(dated).catch(console.error);
-  placeLegend = () => Object.entries(PLACE_LAYERS).filter(([id]) => on(id)).flatMap(([, kinds]) => kinds)
-    .map((kind) => `<div><i class="swatch dot" style="background:${PLACE_COLORS[kind]}"></i><span>${t(`place_${kind}`)}</span></div>`).join('');
+  const write = () => { if (data) document.getElementById('hospitals-note').textContent = hospitalsNote(); };
+  onLanguage(write);
+  ready.then(write).catch(console.error);
 
   // --- Recherche par nom ---
   const fold = (text) => text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9 ]+/g, ' ').trim().split(/\s+/).filter(Boolean);
@@ -103,5 +82,5 @@ const placesApi = (() => {
     }).filter(Boolean).sort((a, b) => b.score - a.score || a.p.genre - b.p.genre || title(a.p).localeCompare(title(b.p), lang));
   }
   const kindWord = (query) => fold(query.replace(/a\s*&\s*e\b/i, 'urgences')).some((w) => w.length > 2 && /^(hosp|hopi|hop$|emb|ambas|amb$|consu|cons$|clini|urgen|commission)/.test(w));
-  return { ready, find, title, head, kindWord, sheet: (row) => head(data.toPoint(row)) };
+  return { ready, find, title, head, kindWord, hospitalsNote, sheet: (row) => head(data.toPoint(row)) };
 })();
