@@ -40,7 +40,8 @@ const placesApi = (() => {
     if (!data) return;
     const [year, month] = data.emergencies.split('-').map(Number);
     document.getElementById('hospitals-note').textContent = t('hospitalsNote').replace('{month}', new Date(year, month - 1, 15).toLocaleDateString(LOCALES[lang], { year: 'numeric', month: 'long' }));
-    document.getElementById('places-updated').textContent = `${t('updatedOn')} ${new Date(data.updated).toLocaleDateString(LOCALES[lang], { year: 'numeric', month: 'long', day: 'numeric' })}. ${t('updatedWeekly')}`;
+    const updated = `${t('updatedOn')} ${new Date(data.updated).toLocaleDateString(LOCALES[lang], { year: 'numeric', month: 'long', day: 'numeric' })}. ${t('updatedWeekly')}`;
+    document.querySelectorAll('.places-updated').forEach((note) => { note.textContent = updated; });
   };
   Object.keys(PLACE_LAYERS).forEach((id) => {
     const redraw = () => draw(id).catch(console.error);

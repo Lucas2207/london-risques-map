@@ -16,7 +16,9 @@ import io
 import json
 import re
 import socket
+import subprocess
 import sys
+import time
 import unicodedata
 import urllib.parse
 import xml.etree.ElementTree as ET
@@ -29,7 +31,7 @@ import osmium
 from openpyxl import load_workbook
 
 from build_commerces import PBF, fetch_pbf
-from common import PROCESSED, RAW, alert, curl, get_json
+from common import PROCESSED, RAW, UA, alert, curl, get_json
 from lieux import Zones, postcodes, write_points
 
 FCDO_API = 'https://www.gov.uk/api/content/government/publications/foreign-embassies-in-the-uk'
@@ -126,16 +128,132 @@ def format_phone(text):
     return ' '.join(x for x in (digits[:shape[0]], digits[shape[0]:shape[1]], digits[shape[1]:]) if x)
 
 
+# Sites des représentations, relevés un par un le 1er janvier 2027 : la liste du FCDO n'en donne pas toujours, ou donne des adresses mortes ou reprises
+# par des sites de jeux. Pays, ambassade, consulat (« = » : même site). « - » : pas de site sûr. Passe avant la liste du FCDO.
+MISSION_SITES = {code: {'ambassade': main, 'consulat': main if other == ['='] else ''.join(other)} for code, main, *other in map(str.split, '''
+AM https://uk.mfa.am/en
+AO https://reinounido.mirex.gov.ao/ https://consuladogeralangola-uk.org/
+AR https://eruni.cancilleria.gob.ar/ https://clond.cancilleria.gob.ar/
+AZ https://london.mfa.gov.az/en =
+BA http://www.bhembassy.co.uk
+BE https://unitedkingdom.diplomatie.belgium.be/en
+BG https://www.mfa.bg/en/embassies/uk
+BI https://burundiembassy.co.uk
+CA https://www.international.gc.ca/country-pays/united_kingdom-royaume_uni/london-londres.aspx?lang=eng
+CD https://www.ambardc.london =
+CI https://royaumeuni.diplomatie.gouv.ci/
+CL https://www.chile.gob.cl/reino-unido/en/
+CN https://gb.china-embassy.gov.cn/eng/ =
+CR https://www.costaricanembassy.co.uk
+CU https://misiones.cubaminrex.cu/en/united-kingdom
+DE https://uk.diplo.de/uk-en
+DK https://um.dk/storbritannien/en
+DZ https://emblondon.mfa.gov.dz/ https://cglondon.mfa.gov.dz/
+EC https://www.cancilleria.gob.ec/reinounido/
+EE https://london.mfa.ee/
+EG - https://egyptconsulate.co.uk
+ES https://www.exteriores.gob.es/Embajadas/londres/en https://www.exteriores.gob.es/Consulados/londres/en
+ET https://ethioembassy.org.uk
+FI https://finlandabroad.fi/web/gbr/mission
+FJ http://www.fijihighcommission.org.uk
+FR https://uk.diplomatie.gouv.fr/en =
+GE https://uk.mfa.gov.ge
+GM https://gambiahc.org.uk/
+HN -
+HU https://london.mfa.gov.hu/eng
+IL https://embassies.gov.il/uk/en
+IQ https://mofa.gov.iq/london/ =
+IR https://london.mfa.ir =
+IT https://amblondra.esteri.it/en/ https://conslondra.esteri.it/en/
+JM https://www.jhcuk.org
+JO http://www.jordanembassy.org.uk
+KH https://www.cambodiaembassyuk.org
+KW https://kuwait-embassy.org.uk
+KZ https://www.gov.kz/memleket/entities/mfa-london?lang=en
+LB https://www.lebanon-embassy.org =
+LC https://stluciahcuk.org
+LK https://www.hc-london.gov.lk/en
+LR http://embassyofliberia.org.uk
+LU https://londres.mae.lu/en.html
+LV https://www.uk.mfa.gov.lv/en =
+MA https://uk.diplomatie.ma/en
+MD https://regatulunit.mfa.gov.md
+ME https://www.gov.me/en/embassy-london
+MG https://www.mdg-london.org/
+MM https://londonmyanmarembassy.com
+MU https://mauritius-london.govmu.org
+MX https://embamex.sre.gob.mx/reinounido/
+MY https://www.kln.gov.my/web/gbr_london/home
+NA https://www.namibiahc.org.uk
+NG https://www.nigeriahc.org.uk =
+NL https://www.netherlandsworldwide.nl/contact/embassies-consulates-general/united-kingdom/embassy-london
+NO https://www.norway.no/en/uk/
+NP https://uk.nepalembassy.gov.np
+NZ https://www.mfat.govt.nz/uk
+OM https://www.fm.gov.om/en/missions/om-gb-london-em/
+PE https://www.gob.pe/embajada-del-peru-en-reino-unido https://www.gob.pe/consulado-del-peru-en-londres
+PG -
+PL https://www.gov.pl/web/unitedkingdom =
+PS https://uk.mfae.gov.ps
+PT https://londres.embaixadaportugal.mne.gov.pt/pt/ https://londres.consuladoportugal.mne.gov.pt/pt/
+QA https://london.embassy.qa/en/
+RO https://londra.mae.ro/en https://cglondra.mae.ro/
+RS https://london.mfa.gov.rs
+RU https://london.mid.ru/en/ =
+SA https://www.saudiembassy.org.uk/ =
+SE https://www.swedenabroad.se/en/embassies/united-kingdom-london/
+SI https://www.gov.si/en/representations/embassy-london/
+SN https://www.senegal-embassy.uk =
+TG https://togohclondon.org
+TH https://london.thaiembassy.org/en/index
+TM https://uk.tmembassy.gov.tm/en
+TO https://tongahighcom.co.uk
+TR https://londra-be.mfa.gov.tr https://london-cg.mfa.gov.tr/Mission
+UA https://uk.mfa.gov.ua/en =
+AE https://www.mofa.gov.ae/en/missions/london =
+UG https://london.mofa.go.ug
+XK https://ambasadat.net/mbreteria-e-bashkuar/
+YE https://yemenembassy.co.uk/
+ZA https://dirco.gov.za/uk/
+'''.strip().splitlines())}
+
+
+def mission_site(country, kind, listed):
+    """Site relevé, sinon celui de la liste du FCDO."""
+    site = MISSION_SITES.get(country, {}).get(kind) or listed
+    return '' if site == '-' else site
+
+
+GAMBLING = re.compile(r'casino|betting|bookmaker|gambl|gamstop|togel|\bslots?\b|nhà cái|poker', re.I)
+
+
+def hijacked(url):
+    """Nom de domaine abandonné puis repris par un site de jeux : titre explicite, ou renvoi vers un autre domaine dont la page en parle.
+    Un site qui ne répond pas ou refuse les programmes n'est pas jugé."""
+    run = subprocess.run(['curl', '-sL', '-m', '12', '--max-filesize', '3000000', '-A', UA, '-w', '\n%{url_effective}', url], capture_output=True)
+    body, _, final = run.stdout.decode('utf-8', 'replace').rpartition('\n')
+    title = re.search(r'<title[^>]*>(.*?)</title>', body, re.S | re.I)
+    host = lambda u: (urllib.parse.urlsplit(u).hostname or '').removeprefix('www.')
+    return bool(title and GAMBLING.search(title.group(1)) or host(final) != host(url) and len(GAMBLING.findall(body)) > 4)
+
+
 def reachable(urls):
     """Sites dont le nom de domaine existe (la CQC en publie de mal orthographiés)."""
     def ok(url):
-        try:
-            socket.getaddrinfo(urllib.parse.urlsplit(url if '//' in url else f'//{url}').hostname, 443)
-            return True
-        except (OSError, UnicodeError):
-            return False
+        for wait in (0, 2, 4):  # une panne passagère ne doit pas faire perdre un lien
+            time.sleep(wait)
+            try:
+                socket.getaddrinfo(urllib.parse.urlsplit(url if '//' in url else f'//{url}').hostname, 443)
+                return True
+            except (OSError, UnicodeError):
+                pass
+        return False
     with ThreadPoolExecutor(16) as pool:
-        return {u for u, good in zip(urls, pool.map(ok, urls)) if good}
+        urls = [u for u, good in zip(urls, pool.map(ok, urls)) if good]
+        taken = {u for u, bad in zip(urls, pool.map(lambda u: hijacked(u if '//' in u else f'https://{u}'), urls)) if bad}
+    if taken:
+        alert(f'Liens retirés, domaine repris par un site de jeux : {sorted(taken)}')
+    return set(urls) - taken
 
 
 def country_of(line):
@@ -357,6 +475,7 @@ def main(refresh=True):
     dip, hosp = read_osm()
     points, source, lost, taken = [], Counter(), [], set()
     for country, kind, office, address, pc, phone, site, closed in missions():
+        site = mission_site(country, kind, site)
         centre = codes.get(pc)
         if not centre:  # code postal trop récent : centre de son secteur (« W1J 5 »)
             sector = [c for code, c in codes.items() if code.startswith(pc[:-2]) and len(code) == len(pc)]
