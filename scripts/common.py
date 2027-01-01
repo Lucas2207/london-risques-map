@@ -12,6 +12,15 @@ PROCESSED = ROOT / 'data/processed'
 UA = 'london-risk-map/1.0 (personal research project)'
 
 
+ALERTS = []
+
+
+def alert(text):
+    """Changement à relire par un humain : les données sont publiées, et maj_donnees.py finit en erreur pour que GitHub prévienne par e-mail."""
+    ALERTS.append(text)
+    print('À VÉRIFIER :', text)
+
+
 def curl(url, out=None, params=None, data=None, timeout=900, retries=4):
     """Télécharge url (avec params) ; renvoie les octets, ou les écrit dans out."""
     if params:

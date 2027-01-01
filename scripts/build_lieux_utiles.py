@@ -6,13 +6,14 @@ Sources officielles :
   Ni noms de diplomates, ni bureaux de défense, de police ou de commerce. Consuls honoraires écartés : souvent l'adresse privée d'un particulier.
 - Care Quality Commission (CQC), annuaire des lieux de soins (OGL v3, hebdomadaire) : hôpitaux inspectés, publics et privés.
 Positions : OpenStreetMap (ODbL) quand le lieu y est à moins de 350 m du code postal officiel, sinon centre du code postal (Code-Point Open).
-Services d'urgences (A&E) : aucune liste ouverte par site. Liste ci-dessous établie à la main le 1er janvier 2027 et recoupée (NHS North East
-London, annuaire d'attente aux urgences, OpenStreetMap) ; à relire une fois par an.
+Services d'urgences (A&E) : NHS England, activité mensuelle par site (ECDS Supplementary Analysis, OGL v3). Un hôpital a des urgences générales s'il
+déclare au moins 100 passages de type 1 ou 2 dans l'un des deux derniers mois définitifs. Tout changement est signalé (common.alert).
 
 Sortie : data/processed/lieux_utiles.json
 """
 import csv
 import io
+import json
 import re
 import socket
 import sys
@@ -22,16 +23,20 @@ import xml.etree.ElementTree as ET
 import zipfile
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
+from datetime import date, datetime
 
 import osmium
+from openpyxl import load_workbook
 
 from build_commerces import PBF, fetch_pbf
-from common import PROCESSED, RAW, curl, get_json
+from common import PROCESSED, RAW, alert, curl, get_json
 from lieux import Zones, postcodes, write_points
 
 FCDO_API = 'https://www.gov.uk/api/content/government/publications/foreign-embassies-in-the-uk'
 CQC_PAGE = 'https://www.cqc.org.uk/about-us/transparency/using-cqc-data'
 LIST, CQC = RAW / 'fcdo/londres.odt', RAW / 'cqc/annuaire.csv'
+ECDS = [RAW / 'nhs/urgences_1.xlsx', RAW / 'nhs/urgences_2.xlsx']  # les deux derniers mois définitifs
+OUT = PROCESSED / 'lieux_utiles.json'
 KINDS = ['ambassade', 'consulat', 'urgences', 'hopital', 'psychiatrie', 'prive']
 PC = re.compile(r'\b([A-Z]{1,2}\d[A-Z\d]?)\s*(\d[A-Z]{2})\b')
 
@@ -63,12 +68,19 @@ OTHER = re.compile(r'attach|defen[cs]e|military|naval|air section|cultur|commerc
                    r'maritime|imo\b|representation|residence|labour|agricultur|scien|research|administration|customs|tax|nuclear|liaison|home affairs|transport|'
                    r'institute|islamic|academic|social|political|invest', re.I)
 
-AE = {'The Royal London Hospital', 'Newham University Hospital', 'Whipps Cross University Hospital', 'Homerton University Hospital', "Queen's Hospital",
-      'King George Hospital', 'North Middlesex University Hospital', 'Barnet General Hospital', 'The Royal Free Hospital', 'The Whittington Hospital',
-      'University College Hospital & Elizabeth Garrett Anderson Wing', "St Mary's Hospital", 'Charing Cross Hospital', 'Northwick Park Hospital',
-      'Ealing Hospital', 'The Hillingdon Hospital', 'West Middlesex University Hospital', 'Chelsea and Westminster Hospital', 'Kingston Hospital',
-      'Croydon University Hospital', "St Helier Hospital and Queen Mary's Hospital for Children", "St George's Hospital (Tooting)", "King's College Hospital",
-      'Princess Royal University Hospital', 'Queen Elizabeth Hospital', 'University Hospital Lewisham', "St Thomas' Hospital"}
+# Services d'urgences : code NHS du site -> nom dans l'annuaire de la CQC. La liste vient du fichier mensuel de NHS England ;
+# cette table ne sert qu'à relier les deux registres. Un site nouveau est relié par son nom et signalé.
+AE_SITES = {'RF4DG': 'King George Hospital', 'RF4QH': "Queen's Hospital", 'R1HNH': 'Newham University Hospital', 'R1H12': 'The Royal London Hospital',
+            'R1HKH': 'Whipps Cross University Hospital', 'RQM01': 'Chelsea and Westminster Hospital', 'RQM91': 'West Middlesex University Hospital',
+            'RJ611': 'Croydon University Hospital', 'RVR05': "St Helier Hospital and Queen Mary's Hospital for Children", 'RJ122': "St Thomas' Hospital",
+            'RQXM1': 'Homerton University Hospital', 'RYJ02': 'Charing Cross Hospital', 'RYJ01': "St Mary's Hospital", 'RJZ01': "King's College Hospital",
+            'RJZ30': 'Princess Royal University Hospital', 'RAX01': 'Kingston Hospital', 'RJ231': 'Queen Elizabeth Hospital', 'RJ224': 'University Hospital Lewisham',
+            'R1K04': 'Ealing Hospital', 'R1K01': 'Northwick Park Hospital', 'RAL26': 'Barnet General Hospital', 'RAL27': 'North Middlesex University Hospital',
+            'RAL01': 'The Royal Free Hospital', 'RJ701': "St George's Hospital (Tooting)", 'RAS01': 'The Hillingdon Hospital',
+            'RRV03': 'University College Hospital & Elizabeth Garrett Anderson Wing', 'RKEQ4': 'The Whittington Hospital'}
+# Hors de Londres (organismes londoniens ou présents à Londres), et urgences d'une seule spécialité : les yeux
+AE_OTHER = {'RN707': 'Darent Valley', 'RWH01': 'Lister, Stevenage', 'RVR50': 'Epsom', 'RYJ07': 'Western Eye', 'RP601': 'Moorfields', 'RP641': 'Moorfields, enfants'}
+ECDS_PAGES = 'https://www.england.nhs.uk/statistics/wp-json/wp/v2/pages'
 # Lieux classés « Hospital » par la CQC qui n'en sont pas pour le public : cabinets, dialyse, prisons, sièges
 HOSPITAL_NAME = re.compile(r'hospital|marsden|moorfields|cancer centre|london clinic|harley street clinic', re.I)
 NOT_SITE = re.compile(r'headquarters|directorate|\bhmp\b|^children\'s services|^doctors |dental|@|^moorfields at|^cora health', re.I)
@@ -86,6 +98,13 @@ def fetch():
         raise SystemExit('FCDO ou CQC : lien du fichier introuvable')
     curl(urls[0], LIST)
     curl(urllib.parse.urljoin(CQC_PAGE, found[0]), CQC)
+    for path in ECDS:
+        path.unlink(missing_ok=True)
+    try:
+        for url, path in zip(ecds_links(), ECDS):
+            curl(url, path)
+    except Exception as error:  # signalé à la lecture
+        print('NHS England :', repr(error))
 
 
 def odt_lines(path):
@@ -191,19 +210,86 @@ def missions():
     return unique
 
 
+def ecds_links():
+    """Fichiers d'activité définitifs, du plus récent au plus ancien : page de l'exercice en cours (avril à mars), puis du précédent."""
+    today = date.today()
+    first = today.year - (today.month < 4)
+    links = []
+    for year in (first, first - 1):
+        pages = get_json(ECDS_PAGES, params={'slug': f'ae-attendances-and-emergency-admissions-{year}-{(year + 1) % 100:02d}', '_fields': 'content'})
+        for page in pages:
+            links += re.findall(r'href="([^"]+/ECDS_Activity_Final[^"]+\.xlsx)"', page['content']['rendered'])
+    return list(dict.fromkeys(links))
+
+
+def read_ecds(path):
+    """(mois, {code du site: (organisme, nom)} avec passages de type 1 ou 2, organismes présents)."""
+    rows = [r for r in load_workbook(path, read_only=True)['Summary'].iter_rows(values_only=True)]
+    month = next(c for r in rows for c in r if str(c).startswith('Period:')).split(':')[1].strip()
+    head = next(r for r in rows if 'Organisation Code' in r)
+    parent, name, code, visits = (head.index(x) for x in ('Parent Organisation', 'Organisation', 'Organisation Code', 'Type 1 & 2 Attendances'))
+    sites = {r[code]: (r[parent], r[name]) for r in rows if r[code] and r[name] != 'Total' and isinstance(r[visits], (int, float))}
+    if len(sites) < 150:
+        raise ValueError(f'{path.name} : {len(sites)} sites seulement, format changé ?')
+    return datetime.strptime(month, '%B %Y').strftime('%Y-%m'), sites, {ascii_key(r[parent]) for r in rows if r[parent]}
+
+
+def emergency_names(directory):
+    """Noms CQC des hôpitaux londoniens avec urgences générales, et mois du dernier fichier."""
+    months = [read_ecds(path) for path in ECDS]
+    active = {code: site for _, sites, _ in reversed(months) for code, site in sites.items()}
+    names = {name for code, name in AE_SITES.items() if code in active}
+    providers = defaultdict(set)
+    for r in directory:
+        if r['Region'] == 'London' and 'Hospital' in r['Service types'].split('|'):
+            providers[ascii_key(r['Provider name'])].add(r['Name'].strip().replace('’', "'"))
+    for code, name in AE_SITES.items():
+        # Organisme absent d'un des fichiers : lacune de la source, pas une fermeture
+        owner = next((p for p, known in providers.items() if name in known), None)
+        if code not in active and not all(owner in present for _, _, present in months):
+            names.add(name)
+            alert(f'Urgences de {name} : organisme absent du fichier de NHS England, ancien statut gardé')
+    for code, (owner, name) in active.items():
+        if code in AE_SITES or code in AE_OTHER or ascii_key(owner) not in providers:
+            continue
+        close = sorted((-len(words(name) & words(x)) / len(words(name) | words(x)), x) for x in providers[ascii_key(owner)] if words(name) & words(x))
+        if close:
+            names.add(close[0][1])
+        alert(f'Nouveau site d’urgences {code} ({name}, {owner}) : ' + (f'relié à « {close[0][1]} », à vérifier puis à ajouter à AE_SITES' if close else 'non relié, à ajouter à AE_SITES ou AE_OTHER'))
+    return names, months[0][0]
+
+
+def published():
+    """Noms des hôpitaux avec urgences et mois de la source dans le fichier déjà publié."""
+    if not OUT.exists():
+        return set(), ''
+    data = json.loads(OUT.read_text(encoding='utf-8'))
+    name = data['champs'].index('nom')
+    return {p[name] for p in data['points'] if data['genres'][p[2]] == 'urgences'}, data.get('urgences', '')
+
+
 def hospitals():
     """Un point par code postal : l'hôpital principal, avec les autres établissements du site."""
     rows = list(csv.reader(io.StringIO(CQC.read_text(encoding='utf-8-sig'))))
     start = next(i for i, r in enumerate(rows) if r and r[0] == 'Name')
+    directory = [dict(zip(rows[start], x)) for x in rows[start + 1:]]
+    before, month = published()
+    try:
+        emergencies, month = emergency_names(directory)
+    except Exception as error:  # source illisible : statuts déjà publiés gardés, le reste du fichier est mis à jour
+        if not before:
+            raise
+        emergencies = before
+        alert(f'Urgences : fichier de NHS England illisible, anciens statuts gardés ({error!r})')
     sites = defaultdict(list)
-    for r in (dict(zip(rows[start], x)) for x in rows[start + 1:]):
+    for r in directory:
         types, name = r['Service types'].split('|'), r['Name'].strip().replace('’', "'")
         mental = 'Hospitals - Mental health/capacity' in types
         if r['Region'] != 'London' or not ('Hospital' in types or mental) or NOT_SITE.search(name):
             continue
         nhs = bool(re.search(r'\bNHS\b', r['Provider name']))
         if 'Hospital' in types and HOSPITAL_NAME.search(name):
-            kind = 'urgences' if nhs and name in AE else 'hopital' if nhs else 'prive'
+            kind = 'urgences' if nhs and name in emergencies else 'hopital' if nhs else 'prive'
             if nhs and 'Mental' in r['Provider name'] or r['Provider name'].startswith('West London NHS'):
                 kind = 'hopital' if name == 'Clayponds Hospital' else 'psychiatrie'  # Clayponds : réadaptation
         elif mental and name != 'Clayponds Hospital':
@@ -219,10 +305,14 @@ def hospitals():
         others = sorted({g[1] for g in group[1:]} - {name})
         out.append([kind, name, ', '.join(dict.fromkeys(x.strip() for x in r['Address'].split(','))) + f", {r['Postcode']}", pc,
                     format_phone(r['Phone number']), r["Service's website (if available)"], r['Provider name'], others, r['CQC Location ID (for office use only)']])
-    missing = {re.sub('^HCA Healthcare UK ', '', a) for a in AE} - {h[1] for h in out if h[0] == 'urgences'}
-    if missing:
-        raise SystemExit(f'Urgences absentes de l’annuaire de la CQC (nom changé ?) : {sorted(missing)}')
-    return out
+    after = {h[1] for h in out if h[0] == 'urgences'}
+    if emergencies - after:
+        alert(f'Urgences sans hôpital de ce nom dans l’annuaire de la CQC : {sorted(emergencies - after)}')
+    if len(after) < 20:
+        raise SystemExit(f'{len(after)} hôpitaux avec urgences seulement')
+    if before and before != after:
+        alert(f'Liste des urgences modifiée · ajoutés : {sorted(after - before)} · retirés : {sorted(before - after)}')
+    return out, month
 
 
 def read_osm():
@@ -281,7 +371,8 @@ def main(refresh=True):
         taken.add(at)
         source['osm' if near else 'code postal'] += 1
         points.append([*at, KINDS.index(kind), country, address, phone, site, closed, '', '', '', office])
-    for kind, name, address, pc, phone, site, provider, others, ref in hospitals():
+    rows, month = hospitals()
+    for kind, name, address, pc, phone, site, provider, others, ref in rows:
         # Même nom à moins de 3 km (code postal parfois mal situé), sinon nom proche à moins de 350 m
         centre, w = codes.get(pc), words(name)
         same = [at for at, x in hosp if x == w and at not in taken and (not centre or metres(centre, at) < 3000)]
@@ -304,9 +395,9 @@ def main(refresh=True):
         p[6] = '' if p[6] not in sites else p[6] if '//' in p[6] else f'https://{p[6]}'
     located = Zones().locate([p[0] for p in points], [p[1] for p in points])
     print(Counter(KINDS[p[2]] for p in points), dict(source), 'hors de Londres ou code postal inconnu :', lost)
-    write_points(PROCESSED / 'lieux_utiles.json', [[round(p[0], 5), round(p[1], 5), *p[2:], *z] for p, z in zip(points, located) if z[0]],
+    write_points(OUT, [[round(p[0], 5), round(p[1], 5), *p[2:], *z] for p, z in zip(points, located) if z[0]],
                  ['lon', 'lat', 'genre', 'nom', 'adresse', 'telephone', 'site', 'ferme', 'exploitant', 'autres', 'ref', 'intitule'],
-                 'FCDO London Diplomatic List et CQC (OGL v3), OpenStreetMap (ODbL)', genres=KINDS)
+                 'FCDO London Diplomatic List, CQC et NHS England (OGL v3), OpenStreetMap (ODbL)', genres=KINDS, urgences=month)
 
 
 if __name__ == '__main__':

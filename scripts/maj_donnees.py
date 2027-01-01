@@ -4,7 +4,8 @@ Agency), stations et bornes jusqu'à 120 km (OpenStreetMap, TfL, DfT), hôpitaux
 
 Chaque source est indépendante : si l'une échoue ou perd plus de 10 % de ses éléments, son ancien fichier est remis en place, les autres
 sont mises à jour, et le script sort en erreur pour que GitHub prévienne. Un fichier dont seul le jour du relevé change est aussi publié :
-la carte affiche alors la date de la dernière vérification.
+la carte affiche alors la date de la dernière vérification. Un changement à relire (common.alert), comme un service d'urgences ouvert ou fermé,
+est publié et fait aussi sortir le script en erreur, pour l'e-mail.
 
 À la main : python3 scripts/maj_donnees.py
 """
@@ -18,7 +19,7 @@ import build_ecoles
 import build_lieux_utiles
 import build_loyers
 import build_ravitaillement
-from common import PROCESSED
+from common import ALERTS, PROCESSED
 
 MIN_RATIO = 0.9
 STEPS = [('écoles', build_ecoles.main, ['ecoles.json']), ('commerces', build_commerces.main, ['commerces.json', 'risques/chimie_proximite.geojson']),
@@ -56,7 +57,9 @@ def main():
     if os.environ.get('GITHUB_OUTPUT'):
         with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
             f.write(f"change={'oui' if changed else 'non'}\n")
-    if failed:
+    for text in ALERTS:
+        print(f'::warning title=À vérifier::{text}')
+    if failed or ALERTS:
         sys.exit(1)
 
 

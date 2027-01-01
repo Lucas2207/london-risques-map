@@ -9,7 +9,7 @@ const placesApi = (() => {
       const p = Object.fromEntries(json.champs.map((name, i) => [name, row[i]]));
       return { ...p, kind: json.genres[p.genre], commune: json.boroughs[p.borough] };
     });
-    data = { points, updated: json.maj };
+    data = { points, updated: json.maj, emergencies: json.urgences };
     return data;
   });
   const escape = (text) => String(text ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -37,7 +37,10 @@ const placesApi = (() => {
     draws[id](points.filter((p) => PLACE_LAYERS[id].includes(p.kind) && inside.has(p.commune)), (p) => PLACE_COLORS[p.kind], head);
   }
   const dated = () => {
-    if (data) document.getElementById('places-updated').textContent = `${t('updatedOn')} ${new Date(data.updated).toLocaleDateString(LOCALES[lang], { year: 'numeric', month: 'long', day: 'numeric' })}. ${t('updatedWeekly')}`;
+    if (!data) return;
+    const [year, month] = data.emergencies.split('-').map(Number);
+    document.getElementById('hospitals-note').textContent = t('hospitalsNote').replace('{month}', new Date(year, month - 1, 15).toLocaleDateString(LOCALES[lang], { year: 'numeric', month: 'long' }));
+    document.getElementById('places-updated').textContent = `${t('updatedOn')} ${new Date(data.updated).toLocaleDateString(LOCALES[lang], { year: 'numeric', month: 'long', day: 'numeric' })}. ${t('updatedWeekly')}`;
   };
   Object.keys(PLACE_LAYERS).forEach((id) => {
     const redraw = () => draw(id).catch(console.error);
