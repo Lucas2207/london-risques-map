@@ -131,14 +131,19 @@ def format_phone(text):
 # Sites des représentations, relevés un par un le 1er janvier 2027 : la liste du FCDO n'en donne pas toujours, ou donne des adresses mortes ou reprises
 # par des sites de jeux. Pays, ambassade, consulat (« = » : même site). « - » : pas de site sûr. Passe avant la liste du FCDO.
 MISSION_SITES = {code: {'ambassade': main, 'consulat': main if other == ['='] else ''.join(other)} for code, main, *other in map(str.split, '''
+AE https://www.mofa.gov.ae/en/missions/london =
 AM https://uk.mfa.am/en
 AO https://reinounido.mirex.gov.ao/ https://consuladogeralangola-uk.org/
 AR https://eruni.cancilleria.gob.ar/ https://clond.cancilleria.gob.ar/
 AZ https://london.mfa.gov.az/en =
 BA http://www.bhembassy.co.uk
+BB https://www.foreign.gov.bb/embassies-high-commissions-and-permanent-missions/
 BE https://unitedkingdom.diplomatie.belgium.be/en
 BG https://www.mfa.bg/en/embassies/uk
+BH https://www.mofa.gov.bh/london/en/home/
 BI https://burundiembassy.co.uk
+BN https://www.mfa.gov.bn/uk-london/SitePages/Home.aspx
+BO https://embajadas.cancilleria.gob.bo/londres/
 CA https://www.international.gc.ca/country-pays/united_kingdom-royaume_uni/london-londres.aspx?lang=eng
 CD https://www.ambardc.london =
 CI https://royaumeuni.diplomatie.gouv.ci/
@@ -159,14 +164,19 @@ FJ http://www.fijihighcommission.org.uk
 FR https://uk.diplomatie.gouv.fr/en =
 GE https://uk.mfa.gov.ge
 GM https://gambiahc.org.uk/
-HN -
-HU https://london.mfa.gov.hu/eng
+GN https://gb.ambaguinee.org
+GT https://www.minex.gob.gt/detalle_sede/57
+GY https://londonhc.mission.gov.gy
+HN https://hondurasembassyuk.com
+HT https://ambroyaumeuni.gouv.ht
+HU https://london.mfa.gov.hu/
 IL https://embassies.gov.il/uk/en
 IQ https://mofa.gov.iq/london/ =
 IR https://london.mfa.ir =
 IT https://amblondra.esteri.it/en/ https://conslondra.esteri.it/en/
-JM https://www.jhcuk.org
+JM http://www.jhcuk.org
 JO http://www.jordanembassy.org.uk
+KG https://egov.kg/en/subordinate/embassy-uk
 KH https://www.cambodiaembassyuk.org
 KW https://kuwait-embassy.org.uk
 KZ https://www.gov.kz/memleket/entities/mfa-london?lang=en
@@ -176,12 +186,14 @@ LK https://www.hc-london.gov.lk/en
 LR http://embassyofliberia.org.uk
 LU https://londres.mae.lu/en.html
 LV https://www.uk.mfa.gov.lv/en =
-MA https://uk.diplomatie.ma/en
+LY https://embassies.foreign.gov.ly/embgb/ =
+MA https://uk.diplomatie.ma/en https://www.consulat.ma/tfng/consulate-general-london
 MD https://regatulunit.mfa.gov.md
 ME https://www.gov.me/en/embassy-london
 MG https://www.mdg-london.org/
 MM https://londonmyanmarembassy.com
 MU https://mauritius-london.govmu.org
+MV https://mdvmission.gov.mv/uk
 MX https://embamex.sre.gob.mx/reinounido/
 MY https://www.kln.gov.my/web/gbr_london/home
 NA https://www.namibiahc.org.uk
@@ -191,30 +203,36 @@ NO https://www.norway.no/en/uk/
 NP https://uk.nepalembassy.gov.np
 NZ https://www.mfat.govt.nz/uk
 OM https://www.fm.gov.om/en/missions/om-gb-london-em/
+PA https://mire.gob.pa/reino-unido/
 PE https://www.gob.pe/embajada-del-peru-en-reino-unido https://www.gob.pe/consulado-del-peru-en-londres
-PG -
+PG https://www.dfa.gov.pg/kundu-london/
 PL https://www.gov.pl/web/unitedkingdom =
-PS https://uk.mfae.gov.ps
-PT https://londres.embaixadaportugal.mne.gov.pt/pt/ https://londres.consuladoportugal.mne.gov.pt/pt/
+PS https://uk.mfae.gov.ps/
+PT https://londres.embaixadaportugal.mne.gov.pt/en/ https://londres.consuladoportugal.mne.gov.pt/en/
 QA https://london.embassy.qa/en/
-RO https://londra.mae.ro/en https://cglondra.mae.ro/
+RO https://londra.mae.ro/en/node/397 https://cglondra.mae.ro/
 RS https://london.mfa.gov.rs
 RU https://london.mid.ru/en/ =
 SA https://www.saudiembassy.org.uk/ =
+SC https://mfa.gov.sc/seychelles-representation-abroad-diplomatic-missions-united-kingdom-northern-ireland/
 SE https://www.swedenabroad.se/en/embassies/united-kingdom-london/
 SI https://www.gov.si/en/representations/embassy-london/
 SN https://www.senegal-embassy.uk =
+SZ https://eswatinihighcommissionlondon.org.uk
 TG https://togohclondon.org
 TH https://london.thaiembassy.org/en/index
 TM https://uk.tmembassy.gov.tm/en
+TN https://consular.website/welcome
 TO https://tongahighcom.co.uk
 TR https://londra-be.mfa.gov.tr https://london-cg.mfa.gov.tr/Mission
 UA https://uk.mfa.gov.ua/en =
-AE https://www.mofa.gov.ae/en/missions/london =
 UG https://london.mofa.go.ug
+UY https://mapaconsular.mrree.gub.uy/index.php?option=com_zoo&task=item&item_id=250
+VE https://reinounido.embajada.gob.ve https://www.consuladovenuk.com
 XK https://ambasadat.net/mbreteria-e-bashkuar/
 YE https://yemenembassy.co.uk/
 ZA https://dirco.gov.za/uk/
+ZM -
 '''.strip().splitlines())}
 
 
