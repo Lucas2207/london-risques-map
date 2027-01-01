@@ -1,5 +1,8 @@
-// Écoles (GIAS) et commerces alimentaires (OpenStreetMap, Food Standards Agency) : points, nombre par borough, ward ou LSOA.
-// Données : scripts/build_ecoles.py et build_commerces.py, refaites chaque semaine (automatisation/maj-donnees.yml).
+// Écoles (GIAS), commerces alimentaires (OpenStreetMap, Food Standards Agency), ambassades et consulats (FCDO) : points, nombre par borough, ward ou LSOA.
+// Données : scripts/build_ecoles.py, build_commerces.py et build_lieux_utiles.py, refaites chaque semaine (automatisation/maj-donnees.yml).
+const lieuxUtilesReady = getJson('lieux_utiles.json'); // partagé avec places.js (hôpitaux, recherche par nom)
+// only : nombre de genres gardés (les premiers du fichier) ; noRate : pas de nombre par habitant ;
+// steps : bornes fixes des classes, pour des lieux absents de la plupart des zones (celles-ci restent sans couleur)
 const AMENITIES = {
   schools: { file: 'ecoles.json', kinds: 'niveaux', field: 'niveau', title: 'schools', prefix: 'sch_',
     colors: ['#f59e0b', '#2563eb', '#7c3aed', '#0891b2', '#16a34a', '#db2777', '#111827'],
@@ -7,12 +10,16 @@ const AMENITIES = {
   shops: { file: 'commerces.json', kinds: 'genres', field: 'genre', title: 'shops', prefix: 'shop_',
     colors: ['#15803d', '#65a30d', '#b45309', '#b91c1c', '#0d9488', '#1d4ed8', '#7e22ce'],
     ramp: ['#e2f2dd', '#c4e5bb', '#9dd293', '#70ba6c', '#459c4c', '#247c36', '#0b5a24'] },
+  embassies: { file: 'lieux_utiles.json', source: lieuxUtilesReady, only: 2, noRate: true, kinds: 'genres', field: 'genre', title: 'placeEmbassies', prefix: 'place_',
+    colors: ['#1e40af', '#38bdf8'], steps: { count: [1, 2, 3, 6, 11, 21, 51], km2: [0, 1, 5, 10, 20, 50, 100] },
+    ramp: ['#fdebd3', '#fdd3a2', '#fdb06a', '#f98a3c', '#ec6a1e', '#cf4a0a', '#a52f05'] },
 };
-const amenityReady = Object.fromEntries(Object.entries(AMENITIES).map(([id, def]) => [id, getJson(def.file).then((json) => {
+const RATED_AMENITIES = Object.keys(AMENITIES).filter((id) => !AMENITIES[id].noRate);
+const amenityReady = Object.fromEntries(Object.entries(AMENITIES).map(([id, def]) => [id, (def.source || getJson(def.file)).then((json) => {
   const at = Object.fromEntries(json.champs.map((name, i) => [name, i]));
-  def.kindList = json[def.kinds];
+  def.kindList = json[def.kinds].slice(0, def.only);
   def.updated = json.maj;
-  def.points = json.points.map((row) => ({ row, lon: row[at.lon], lat: row[at.lat], kind: row[at[def.field]], get: (name) => row[at[name]],
+  def.points = json.points.filter((row) => row[at[def.field]] < def.kindList.length).map((row) => ({ row, lon: row[at.lon], lat: row[at.lat], kind: row[at[def.field]], get: (name) => row[at[name]],
     communes: json.boroughs[row[at.borough]], quartiers: json.wards[row[at.ward]], secteurs: json.lsoa[row[at.lsoa]] }));
   // Nombre par zone et par genre : { communes: { code: [n0, n1, …] }, quartiers: …, secteurs: … }
   def.counts = { communes: {}, quartiers: {}, secteurs: {} };
@@ -49,11 +56,11 @@ function amenityLinesHtml(code) {
 
 // Fiche d'un borough : nombre par genre, pour 10 000 habitants, et tableau des wards
 function amenitySectionHtml(p) {
-  if (!population || !Object.values(AMENITIES).every((def) => def.counts)) return `<p class="note">${t('loading')}</p>`;
+  if (!population || !RATED_AMENITIES.every((id) => AMENITIES[id].counts)) return `<p class="note">${t('loading')}</p>`;
   const year = population.annees[population.annees.length - 1];
   const residents = getPopulation(p.NISCODE, year);
   const everyone = refCommunes().reduce((sum, c) => sum + getPopulation(c.properties.NISCODE, year), 0);
-  const blocks = Object.keys(AMENITIES).map((id) => {
+  const blocks = RATED_AMENITIES.map((id) => {
     const counts = amenityCounts(id, 'communes', p.NISCODE);
     const rate = (amenityTotal(counts) / residents) * 1e4;
     const ref = (amenityTotal(amenityCounts(id, 'ensembles')) / everyone) * 1e4;
@@ -65,6 +72,36 @@ function amenitySectionHtml(p) {
     .sort((a, b) => a[0].localeCompare(b[0], lang));
   return `${blocks}<table class="series wards"><tr><th>${t('ward')}</th><th>${t('schools')}</th><th>${t('shopsShort')}</th></tr>`
     + `${wards.map(([name, a, b]) => `<tr><td>${name}</td><td>${number(a)}</td><td>${number(b)}</td></tr>`).join('')}</table><p class="note">${t('schoolsNote')} ${t('shopsNote')}</p>`;
+}
+
+// Fiche d'un borough : ambassades et consulats par genre, et wards qui en ont
+function embassySectionHtml(p) {
+  const def = AMENITIES.embassies;
+  if (!def.counts) return `<p class="note">${t('loading')}</p>`;
+  const counts = amenityCounts('embassies', 'communes', p.NISCODE);
+  const total = amenityTotal(counts);
+  const wards = (quartersData?.features || []).filter((f) => f.properties.arrondissement === p.NISCODE)
+    .map(({ properties: q }) => [quarterName(q), amenityTotal(amenityCounts('embassies', 'quartiers', q.code))])
+    .filter(([, n]) => n).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], lang));
+  return `<dl class="facts"><dt><b>${t('embassiesAll')}</b></dt><dd>${number(total)}</dd>${counts.map((n, i) => `<dt>${t(`place_${def.kindList[i]}`)}</dt><dd>${number(n)}</dd>`).join('')}`
+    + `<dt>${t('perKm2')}</dt><dd>${number(total / (p.AREA / 1e6), 1)}</dd></dl>`
+    + `${wards.length ? `<table class="series wards"><tr><th>${t('ward')}</th><th>${t('countWord')}</th></tr>${wards.map(([name, n]) => `<tr><td>${name}</td><td>${number(n)}</td></tr>`).join('')}</table>` : ''}<p class="note">${t('embassiesNote')}</p>`;
+}
+
+// Classes à bornes fixes (steps) ; seules les classes atteintes par une zone restent, les zones à zéro n'ont pas de couleur
+function stepScale(values, steps, palette, whole) {
+  const found = values.filter((v) => v);
+  const most = Math.max(0, ...found);
+  const least = Math.min(...found);
+  const from = steps.filter((s, i) => s <= most && !(steps[i + 1] <= least));
+  const colors = from.map((_, i) => palette[from.length > 1 ? Math.round((i * (palette.length - 1)) / (from.length - 1)) : Math.floor(palette.length / 2)]);
+  const label = (s, i) => {
+    const next = from[i + 1];
+    if (next === undefined) return whole && s === most ? number(s) : `≥ ${number(s)}`;
+    if (whole) return s === next - 1 ? number(s) : `${number(s)} – ${number(next - 1)}`;
+    return s ? `${number(s)} – ${number(next)}` : `< ${number(next)}`;
+  };
+  return { colorOf: (v) => (v ? colors[Math.max(0, from.filter((s) => v >= s).length - 1)] : null), classes: () => (most ? from.map((s, i) => [colors[i], label(s, i)]) : []) };
 }
 
 // Couche de points (écoles, commerces, ravitaillement) : renvoie draw(points, couleur, fiche) ; draw(null) l'éteint.
@@ -108,6 +145,7 @@ let amenityLegend = () => '';
   const kindName = (id, i) => t(`${AMENITIES[id].prefix}${AMENITIES[id].kindList[i]}`);
 
   function popup(id, p) {
+    if (id === 'embassies') return placesApi.sheet(p.row);
     const head = `<b>${escape(p.get('nom')) || kindName(id, p.kind)}</b><br>${kindName(id, p.kind)}`;
     if (id === 'schools') {
       const site = p.get('site');
@@ -159,19 +197,19 @@ let amenityLegend = () => '';
     };
     const nameOf = (p) => (level === 'communes' ? communeName(p) : level === 'quartiers' ? quarterName(p) : p.nom[lang] || p.nom.fr);
     const values = features.map((f) => valueOf(f.properties));
-    const scale = classScale(values, def.ramp, { minStep: metric === 'count' ? 1 : 0, whole: metric === 'count' });
+    const scale = def.steps ? stepScale(values, def.steps[metric], def.ramp, metric === 'count') : classScale(values, def.ramp, { minStep: metric === 'count' ? 1 : 0, whole: metric === 'count' });
     const format = (v) => (v === null ? '—' : number(v, metric === 'count' ? 0 : 1));
     const what = only === null ? t(def.title) : kindName(id, only);
     clear();
     areas[id].push(L.geoJSON({ type: 'FeatureCollection', features }, { pane: 'amenityAreas', ...areaRenderer('amenityAreas', level),
-      style: (f) => { const v = valueOf(f.properties); return { color: '#fff', weight: level === 'communes' ? 1 : 0.5, opacity: 0.6, fillOpacity: 0.75, fillColor: v === null ? '#d1d5db' : scale.colorOf(v) }; },
+      style: (f) => { const v = valueOf(f.properties); const none = def.steps && !v; return { color: none ? '#9ca3af' : '#fff', weight: level === 'communes' ? 1 : 0.5, opacity: none && level === 'secteurs' ? 0 : 0.6, fillOpacity: none ? 0.04 : 0.75, fillColor: v === null || none ? '#d1d5db' : scale.colorOf(v) }; },
       onEachFeature: ({ properties: p }, layer) => layer.bindTooltip(() => {
         const counts = amenityCounts(id, level, codeOf(p));
         return `<b>${nameOf(p)}</b><br>${what} : ${number(countOf(p))}${metric === 'count' ? '' : ` · ${format(valueOf(p))} ${t(metric === 'km2' ? 'perKm2' : 'per10k').toLowerCase()}`}`
           + `${only === null && amenityTotal(counts) ? `<br><small>${counts.map((n, i) => (n ? `${kindName(id, i)} ${number(n)}` : '')).filter(Boolean).join('<br>')}</small>` : ''}`;
       }, { sticky: true }) }).addTo(map));
     if (level !== 'communes') areas[id].push(L.geoJSON(communesLayer.toGeoJSON(), { pane: 'amenityAreas', ...areaRenderer('amenityAreas', level), interactive: false, style: { color: '#111827', weight: 1.6, fill: false } }).addTo(map));
-    mapLegend.setTheme(`${what}<br>${t(`hLevel_${level}`)}, ${t({ count: 'countWord', rate: 'per10k', km2: 'perKm2' }[metric]).toLowerCase()}${rangeHtml(values, format)}`, scale.classes());
+    mapLegend.setTheme(`${what}<br>${t(`hLevel_${level}`)}, ${t({ count: 'countWord', rate: 'per10k', km2: 'perKm2' }[metric]).toLowerCase()}${rangeHtml(values, format)}`, [...(def.steps ? [['transparent;outline:1px solid #9ca3af', t('noneHere')]] : []), ...scale.classes()]);
   }
 
   Object.keys(AMENITIES).forEach((id) => {

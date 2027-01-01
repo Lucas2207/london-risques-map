@@ -1,20 +1,21 @@
 // Hôpitaux, ambassades et consulats (scripts/build_lieux_utiles.py) : points sur la carte, et recherche par nom dans la barre d'adresse.
-const PLACE_COLORS = { ambassade: '#1e40af', consulat: '#38bdf8', urgences: '#dc2626', hopital: '#f97316', prive: '#a16207', psychiatrie: '#9333ea' };
-const PLACE_LAYERS = { embassies: ['ambassade', 'consulat'], hospitals: ['urgences', 'hopital', 'prive', 'psychiatrie'] };
+const PLACE_COLORS = { urgences: '#dc2626', hopital: '#f97316', prive: '#a16207', psychiatrie: '#9333ea' };
+// Ambassades et consulats : couche dessinée par amenities.js (points et nombre par zone), fiche et recherche ici
+const PLACE_LAYERS = { hospitals: ['urgences', 'hopital', 'prive', 'psychiatrie'] };
 let placeLegend = () => '';
 const placesApi = (() => {
   let data = null;
-  const ready = getJson('lieux_utiles.json').then((json) => {
-    const points = json.points.map((row) => {
+  const ready = lieuxUtilesReady.then((json) => {
+    const toPoint = (row) => {
       const p = Object.fromEntries(json.champs.map((name, i) => [name, row[i]]));
       return { ...p, kind: json.genres[p.genre], commune: json.boroughs[p.borough] };
-    });
-    data = { points, updated: json.maj, emergencies: json.urgences };
+    };
+    data = { points: json.points.map(toPoint), toPoint, updated: json.maj, emergencies: json.urgences };
     return data;
   });
   const escape = (text) => String(text ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const names = Object.fromEntries(['fr', 'en'].map((l) => [l, new Intl.DisplayNames([LOCALES[l]], { type: 'region' })]));
-  const diplomatic = (p) => PLACE_LAYERS.embassies.includes(p.kind);
+  const diplomatic = (p) => ['ambassade', 'consulat'].includes(p.kind);
   const title = (p) => (diplomatic(p) ? `${names[lang].of(p.nom)} – ${t(p.intitule ? `office_${p.intitule}` : 'place_consulat').toLowerCase()}` : p.nom);
 
   // Haut de fiche, commun à la couche et à la recherche
@@ -102,5 +103,5 @@ const placesApi = (() => {
     }).filter(Boolean).sort((a, b) => b.score - a.score || a.p.genre - b.p.genre || title(a.p).localeCompare(title(b.p), lang));
   }
   const kindWord = (query) => fold(query.replace(/a\s*&\s*e\b/i, 'urgences')).some((w) => w.length > 2 && /^(hosp|hopi|hop$|emb|ambas|amb$|consu|cons$|clini|urgen|commission)/.test(w));
-  return { ready, find, title, head, kindWord };
+  return { ready, find, title, head, kindWord, sheet: (row) => head(data.toPoint(row)) };
 })();

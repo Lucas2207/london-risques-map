@@ -138,11 +138,15 @@ let pickTerritory = () => false; // remplacé ici ; appelé par les noms cliquab
       const LEVELS = { commune: 'communes', quarter: 'quartiers', sector: 'secteurs', region: 'ensembles' };
       const counts = (c, id) => amenityCounts(id, LEVELS[c.territory.type], c.territory.code);
       list.push({ group: t('amenitiesTitle'), plain: true });
-      Object.entries(AMENITIES).forEach(([id, def]) => {
+      RATED_AMENITIES.forEach((id) => {
+        const def = AMENITIES[id];
         list.push({ label: t(def.title), values: all.map((c) => amenityTotal(counts(c, id))), digits: 0 });
         list.push({ label: `${t(def.title)}, ${t('per10k').toLowerCase()}`, values: all.map((c) => { const people = c.territory.popAt(c.year); return people ? (amenityTotal(counts(c, id)) / people) * 1e4 : null; }), digits: 1, vs: true });
       });
       list.push({ label: t('shop_supermarche'), values: all.map((c) => counts(c, 'shops')[0]), digits: 0 });
+      list.push({ group: t('placeEmbassies'), plain: true });
+      list.push({ label: t('embassiesAll'), values: all.map((c) => amenityTotal(counts(c, 'embassies'))), digits: 0 });
+      AMENITIES.embassies.kindList.forEach((kind, i) => list.push({ label: t(`place_${kind}`), values: all.map((c) => counts(c, 'embassies')[i]), digits: 0 }));
       if (supply.points) {
         const placed = (c) => supplyCounts(LEVELS[c.territory.type], c.territory.code);
         const official = (c) => supplyOfficial(LEVELS[c.territory.type], c.territory.code);
