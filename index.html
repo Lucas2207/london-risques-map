@@ -35,10 +35,10 @@
         </button>
       </div>
       <form id="address-form" class="address" role="search" autocomplete="off">
-        <input id="address" type="search" data-i18n-placeholder="addressPlaceholder" data-i18n-aria="addressPlaceholder">
+        <input id="address" type="search" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="address-results" data-i18n-placeholder="addressPlaceholder" data-i18n-aria="addressPlaceholder">
         <button type="submit" class="action" data-i18n="addressGo"></button>
         <p id="address-msg" class="note" role="status" hidden></p>
-        <ul id="address-results" hidden></ul>
+        <ul id="address-results" role="listbox" data-i18n-aria="addressSuggestions" hidden></ul>
       </form>
     </div>
     </div>
@@ -113,6 +113,14 @@
         </div>
         <p class="note" data-i18n="schoolsNote"></p>
         <p class="note" id="schools-updated"></p>
+      </details>
+      <details>
+        <summary data-i18n="places"></summary>
+        <label><input type="checkbox" id="show-hospitals"> <span data-i18n="placeHospitals"></span></label>
+        <label><input type="checkbox" id="show-embassies"> <span data-i18n="placeEmbassies"></span></label>
+        <p class="note"><b data-i18n="placeHospitals"></b><br><span data-i18n="hospitalsNote"></span></p>
+        <p class="note"><b data-i18n="placeEmbassies"></b><br><span data-i18n="embassiesNote"></span></p>
+        <p class="note" id="places-updated"></p>
       </details>
       <details>
         <summary data-i18n="shops"></summary>
@@ -334,6 +342,8 @@
           <li><a href="https://www.gov.uk/government/statistical-data-sets/price-paid-data-downloads" target="_blank" rel="noopener" data-i18n="srcPrices"></a></li>
           <li><a href="https://www.ons.gov.uk/economy/inflationandpriceindices/datasets/priceindexofprivaterentsukmonthlypricestatistics" target="_blank" rel="noopener" data-i18n="srcRents"></a></li>
           <li><a href="https://get-information-schools.service.gov.uk" target="_blank" rel="noopener" data-i18n="srcSchools"></a></li>
+          <li><a href="https://www.cqc.org.uk/about-us/transparency/using-cqc-data" target="_blank" rel="noopener" data-i18n="srcHospitals"></a></li>
+          <li><a href="https://www.gov.uk/government/publications/foreign-embassies-in-the-uk" target="_blank" rel="noopener" data-i18n="srcEmbassies"></a></li>
           <li><a href="https://ratings.food.gov.uk" target="_blank" rel="noopener" data-i18n="srcShops"></a></li>
           <li><a href="https://www.gov.uk/government/statistical-data-sets/electric-vehicle-charging-infrastructure-statistics-data-tables-evci" target="_blank" rel="noopener" data-i18n="srcChargers"></a></li>
           <li><a href="https://www.data.gov.uk/dataset/environmental-permitting-regulations-industrial-sites1" target="_blank" rel="noopener" data-i18n="srcChem"></a></li>
@@ -430,6 +440,7 @@
   <script src="supply.js"></script>
   <script src="split.js"></script>
   <script src="country.js"></script>
+  <script src="places.js"></script>
   <script src="address.js"></script>
 </body>
 </html>

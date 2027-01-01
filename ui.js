@@ -52,6 +52,7 @@ const mapLegend = (() => {
         + (typeof axesLegend === 'function' ? axesLegend() : '')
         + (typeof supplyLegend === 'function' ? supplyLegend() : '')
         + (typeof amenityLegend === 'function' ? amenityLegend() : '')
+        + (typeof placeLegend === 'function' ? placeLegend() : '')
         + (checkbox('show-zones')?.checked ? `<div><i class="swatch" style="height:10px;background:linear-gradient(90deg,#8a8d9140 50%,#fff 50%);border:1.5px solid #6e7175"></i><span>${t('fareZones')}</span></div>` : '')
         + (checkbox('show-hubs').checked ? `<div><i class="swatch hub-key">🚆︎</i><span>${t('station')}</span></div><div><i class="swatch hub-key">🚇︎</i><span>${t('metroStation')}</span></div><div><i class="swatch hub-key">🚈︎</i><span>${t('dlrStation')}</span></div><div><i class="swatch hub-key">✈︎</i><span>${t('airport')}</span></div><div><i class="swatch hub-key">⚓︎</i><span>${t('portLegend')}</span></div>` : '')
         + theme);

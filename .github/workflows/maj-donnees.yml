@@ -1,4 +1,4 @@
-# Mise à jour automatique des écoles, commerces, stations-service, bornes de recharge, pressings et loyers. Modèle conservé dans le dépôt source ;
+# Mise à jour automatique des écoles, commerces, stations-service, bornes de recharge, pressings, hôpitaux, ambassades et loyers. Modèle conservé dans le dépôt source ;
 # build_site.py le copie dans le dépôt du site, où il tourne. Chaque lundi ; ne publie que si les données ont changé et passent les contrôles.
 name: Mise à jour des données
 on:
@@ -30,7 +30,7 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add data/processed
-          git commit -m 'Écoles, commerces et loyers : mise à jour automatique'
+          git commit -m 'Écoles, commerces, hôpitaux, ambassades et loyers : mise à jour automatique'
           git pull --rebase
           git push
           # Un envoi fait par une action ne relance pas GitHub Pages tout seul

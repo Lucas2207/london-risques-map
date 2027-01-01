@@ -186,13 +186,21 @@
     const buttons = `<div class="row">${commune ? `<button type="button" class="action" data-commune="${commune.properties.NISCODE}">${t('zoomCommune')}</button>` : ''}`
       + `${quarter ? compareButton(`q:${quarter.properties.code}`) : ''}</div>`;
     areas = { sector, quarter, commune: commune?.layer.feature };
-    return `<div class="address-popup"><b>${label(r)}</b>${r.estimated ? `<p class="note">${t('addressEstimated')}</p>` : ''}${summaryHtml(commune, quarter, air, noise)}${rows}${buttons}<small>${t('regionAvgNote')}<br>${t('addressSource')}</small></div>`;
+    return `<div class="address-popup">${r.place ? placesApi.head(r.place) : `<b>${label(r)}</b>`}${r.estimated ? `<p class="note">${t('addressEstimated')}</p>` : ''}${summaryHtml(commune, quarter, air, noise)}${rows}${buttons}<small>${t('regionAvgNote')}<br>${t('addressSource')}</small></div>`;
   }
 
   async function show(r) {
     const latlng = L.latLng(r.lat, r.lon);
-    results.hidden = true;
+    close();
     say('');
+    // Résultat dans Outer London alors que seul Inner London est affiché : sa fiche a besoin du Grand Londres
+    if (!petiteCouronne && r.borough && !communes.some((c) => c.properties.NISCODE === r.borough)) {
+      checkbox('show-pc').checked = true;
+      // Le changement de territoire recadre la carte : on attend la fin de ce mouvement avant d'aller à l'adresse
+      const settled = new Promise((resolve) => { map.once('moveend', resolve); setTimeout(resolve, 1000); });
+      setTerritory(true);
+      await settled;
+    }
     marker.clearLayers();
     L.marker(latlng, { title: label(r) }).addTo(marker);
     map.setView(latlng, Math.max(map.getZoom(), 16), { animate: true });
@@ -207,22 +215,31 @@
 
   // --- Recherche dans le registre : rue, numéro, code postal ---
   // Format compact (scripts/build_adresses.py) : rues = [voie, district postal, rang du borough, numéros, points en écarts successifs],
-  // codes = [code postal, rang du borough, écarts de latitude et de longitude] ; Inner London toujours, Outer London (adresses_pc.json) si coché
-  let innerRegistry;
-  let outerRegistry;
-  const ABBREVIATIONS = { rd: 'road', ave: 'avenue', av: 'avenue', ln: 'lane', pl: 'place', sq: 'square', cres: 'crescent', cr: 'crescent', gdns: 'gardens',
-    gdn: 'garden', ter: 'terrace', terr: 'terrace', ct: 'court', dr: 'drive', gr: 'grove', gro: 'grove', pk: 'park', hl: 'hill', cl: 'close', mkt: 'market',
-    bdwy: 'broadway', pde: 'parade', wk: 'walk', yd: 'yard', mt: 'mount', n: 'north', s: 'south', e: 'east', w: 'west', upr: 'upper', lwr: 'lower', gt: 'great' };
-  // « St » : « Street » en fin de nom, « Saint » ailleurs (même règle pour le registre et la recherche)
-  const plain = (text) => {
-    const words = text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9 ]+/g, ' ')
-      .trim().split(/\s+/).filter(Boolean);
-    return words.map((w, i) => (w === 'st' ? (i === words.length - 1 ? 'street' : 'saint') : ABBREVIATIONS[w] || w));
-  };
+  // codes = [code postal, rang du borough, écarts de latitude et de longitude] ; Inner London (adresses.json) et Outer London (adresses_pc.json), cherchés ensemble
+  let registry;
+  // Abréviations acceptées pour chaque mot ; plusieurs sens possibles (« st » : Street ou Saint)
+  const SHORT = { road: 'rd', avenue: 'ave av aven avn', boulevard: 'bvd blvd boul bld bd blv', street: 'st str strt', saint: 'st', lane: 'ln la', place: 'pl plc', square: 'sq sqr',
+    crescent: 'cres cr cresc crs', gardens: 'gdns gdn gds grdns', garden: 'gdn', terrace: 'ter terr tce', court: 'ct crt', drive: 'dr drv', grove: 'gr gro grv', green: 'grn gn', park: 'pk',
+    hill: 'hl', close: 'cl clo', market: 'mkt', broadway: 'bdwy bway bwy', parade: 'pde par', walk: 'wk wlk', way: 'wy', yard: 'yd', mount: 'mt', mews: 'mws', highway: 'hwy', heights: 'hts',
+    view: 'vw', village: 'vlg', estate: 'est', buildings: 'bldgs', building: 'bldg', house: 'hse ho', station: 'stn sta', circus: 'cir circ', bridge: 'br brg bdg', embankment: 'emb embk embkt',
+    quay: 'qy', promenade: 'prom', approach: 'app appr', common: 'cmn', fields: 'flds', field: 'fld', gate: 'gte', alley: 'aly', arcade: 'arc', centre: 'ctr cntr center', passage: 'psge pass',
+    north: 'n nth', south: 's sth', east: 'e', west: 'w', upper: 'upr up', lower: 'lwr low', great: 'gt grt', little: 'lt lit', old: 'od', and: 'n', king: 'kg', queen: 'qn' };
+  const MEANINGS = {};
+  Object.entries(SHORT).forEach(([word, list]) => list.split(' ').forEach((a) => { (MEANINGS[a] = MEANINGS[a] || []).push(word); }));
+  const split = (text) => text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().replace(/&/g, ' and ').replace(/[’']/g, '').replace(/[^a-z0-9 ]+/g, ' ')
+    .trim().split(/\s+/).filter(Boolean);
+  // Noms du registre : « St » est « Street » en fin de nom, « Saint » ailleurs
+  const plain = (text) => split(text).map((w, i, all) => {
+    const ends = i && i === all.length - 1;
+    if (w === 'st') return ends ? 'street' : 'saint';
+    return ends && { rd: 1, ave: 1 }[w] ? MEANINGS[w][0] : w;
+  });
+  // Mot tapé : lui-même ou l'un de ses sens
+  const senses = (w) => [w, ...(MEANINGS[w] || [])];
   const prepare = (json) => {
     const names = json.boroughs.map((code) => allCommunes.find((c) => c.properties.NISCODE === code));
     json.rues = json.rues.map(([voie, district, b, numeros, points]) => ({
-      fr: voie, pc: district, borough: json.boroughs[b], p: points, list: numeros.split(' '), tokens: plain(voie),
+      fr: voie, pc: district, borough: json.boroughs[b], p: points, list: numeros.split(' '), tokens: plain(voie), name: plain(voie).join(' '),
       town: names[b] ? plain(names[b].properties.NAMEEN).join(' ') : '',
     }));
     const codes = new Map();
@@ -235,11 +252,10 @@
     return json;
   };
   const loadRegistry = async () => {
-    innerRegistry = innerRegistry || getJson('adresses.json').then(prepare);
-    if (!petiteCouronne) return innerRegistry;
-    outerRegistry = outerRegistry || getJson('adresses_pc.json').then(prepare);
-    const [inner, outer] = await Promise.all([innerRegistry, outerRegistry]);
-    return { echelle: inner.echelle, rues: inner.rues.concat(outer.rues), codes: new Map([...inner.codes, ...outer.codes]) };
+    registry = registry || Promise.all(['adresses.json', 'adresses_pc.json'].map((file) => getJson(file).then(prepare))).then(([inner, outer]) => (
+      { echelle: inner.echelle, rues: inner.rues.concat(outer.rues.map((entry) => Object.assign(entry, { outer: true }))), codes: new Map([...inner.codes, ...outer.codes]) }));
+    registry.catch(() => { registry = null; }); // échec du réseau : nouvel essai à la recherche suivante
+    return registry;
   };
   const townOf = (street) => {
     const c = allCommunes.find((x) => x.properties.NISCODE === street.borough);
@@ -286,46 +302,137 @@
     if (tokens.length > 1 && isNumber(tokens[0])) number = tokens.shift().toUpperCase();
     else if (tokens.length > 1 && isNumber(tokens[tokens.length - 1])) number = tokens.pop().toUpperCase();
     const town = tailWords.filter((w) => !DISTRICT.test(w) && !/^london$/i.test(w));
-    return { street: plain(tokens.join(' ')), number, postcode, district, town: plain(town.join(' ')).join(' ') };
+    return { street: split(tokens.join(' ')), number, postcode, district, town: plain(town.join(' ')).join(' ') };
   }
 
-  async function search(query) {
-    const json = await loadRegistry();
-    const { street, number, postcode, district, town } = parse(query);
-    // Code postal seul : son centre (Code-Point Open)
-    if (postcode && !street.length) {
-      const code = json.codes.get(postcode.replace(/\s/g, ''));
-      if (!code) return { results: [] };
-      const c = allCommunes.find((x) => x.properties.NISCODE === code.borough);
-      return { results: [{ lat: code.lat, lon: code.lon, number: null, street: null, pc: code.pc, borough: code.borough, postcodeOnly: true,
-        label: `${code.pc}, ${c ? communeName(c.properties) : ''}` }] };
+  const byPostcode = (code) => {
+    const c = allCommunes.find((x) => x.properties.NISCODE === code.borough);
+    return { lat: code.lat, lon: code.lon, number: null, street: null, pc: code.pc, borough: code.borough, postcodeOnly: true, label: `${code.pc}, ${c ? communeName(c.properties) : ''}` };
+  };
+  const wholeStreet = (entry, scale) => ({ ...resultFor(entry, scale, Math.floor(entry.list.length / 2)), label: `${entry.fr}, ${entry.pc ? `${entry.pc} ` : ''}${townOf(entry)}`, number: null });
+  // Une lettre en trop, en moins, changée ou deux inversées
+  function nearly(a, b) {
+    if (Math.abs(a.length - b.length) > 1) return false;
+    let i = 0;
+    while (i < a.length && a[i] === b[i]) i += 1;
+    return a.slice(i + 1) === b.slice(i) || a.slice(i) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i + 1)
+      || (a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2));
+  }
+  // 4 : nom complet ; 3 : début du nom ; 2 : tous les mots, dans l'ordre ; 1 : tous les mots ; 0,5 : à une faute de frappe près (loose)
+  function rank(entry, words, loose) {
+    const { tokens } = entry;
+    const last = words.length - 1;
+    const begins = (w, x) => w.some((s) => x.startsWith(s));
+    if (words.length <= tokens.length && words.every((w, i) => (i < last ? w.includes(tokens[i]) : begins(w, tokens[i])))) {
+      return words.length === tokens.length && words[last].includes(tokens[last]) ? 4 : 3;
     }
-    if (!street.length) return { results: [] };
+    let from = 0;
+    if (words.every((w) => { const i = tokens.findIndex((x, k) => k >= from && begins(w, x)); from = i + 1; return i >= 0; })) return 2;
+    if (words.every((w) => tokens.some((x) => begins(w, x)))) return 1;
+    return loose && words.every((w) => tokens.some((x) => begins(w, x) || (w[0].length > 3 && (nearly(w[0], x) || nearly(w[0], x.slice(0, w[0].length)))))) ? 0.5 : 0;
+  }
+  function findStreets(json, { street, district, town }, loose) {
     const match = (words, townText) => {
+      const wanted = words.map(senses);
       const list = [];
-      const text = words.join(' ');
       json.rues.forEach((entry) => {
-        if (district && entry.pc && entry.pc !== district) return;
+        if (district && entry.pc && !entry.pc.startsWith(district)) return;
         if (townText && !entry.town.includes(townText)) return;
-        const name = entry.tokens.join(' ');
-        const best = name === text ? 3 : name.startsWith(text) ? 2 : words.every((w) => entry.tokens.some((x) => x.startsWith(w))) ? 1 : 0;
+        const best = rank(entry, wanted, loose);
         if (best) list.push({ entry, best });
       });
       return list;
     };
+    if (!street.length) return [];
     let scored = match(street, town);
-    // « Baker Street Westminster » : à défaut de voie, les derniers mots sont le borough
+    // « Baker Street Westminster », « Baker Street London » : à défaut de voie, les derniers mots sont le borough ou la ville
     for (let k = 1; !scored.length && !town && k <= 2 && street.length > k; k += 1) {
-      scored = match(street.slice(0, -k), street.slice(-k).join(' '));
+      const end = street.slice(-k).join(' ');
+      scored = match(street.slice(0, -k), end === 'london' || end === 'londres' ? '' : end);
+      if (!scored.length) scored = match(street.slice(k), street.slice(0, k).join(' ')); // « Croydon High Street »
     }
-    const top = Math.max(0, ...scored.map((x) => x.best));
+    // À rang égal : territoire affiché, puis nom le plus court, puis rue la plus longue
+    const shown = new Set(communes.map((c) => c.properties.NISCODE));
+    return scored.sort((a, b) => b.best - a.best || shown.has(b.entry.borough) - shown.has(a.entry.borough)
+      || a.entry.tokens.length - b.entry.tokens.length || !!a.entry.outer - !!b.entry.outer || b.entry.list.length - a.entry.list.length);
+  }
+  const placeResult = ({ p }) => ({ lat: p.lat, lon: p.lon, number: null, street: null, borough: p.commune, place: p, label: placesApi.title(p) });
+  // Code postal incomplet (« SW1A », « SW1A 1 ») : au moins le district
+  const PARTIAL_POSTCODE = /^([a-z]{1,2}\d[a-z\d]?)(\s*)(\d[a-z]{0,2})?$/i;
+  // Une même rue écrite de deux façons dans OpenStreetMap (« Upper St ») : la plus fournie en numéros
+  function distinct(streets) {
+    const best = new Map();
+    streets.forEach((entry) => {
+      const key = `${entry.name}|${entry.pc}|${entry.borough}`;
+      if (!best.has(key) || best.get(key).list.length < entry.list.length) best.set(key, entry);
+    });
+    return [...best.values()];
+  }
+  function postcodesFrom(json, query, limit) {
+    const m = query.match(PARTIAL_POSTCODE);
+    if (!m) return [];
+    const typed = (m[1] + (m[3] || '')).toUpperCase();
+    const exact = [];
+    const longer = [];
+    json.codes.forEach((code, key) => {
+      if (!key.startsWith(typed)) return;
+      // « N1 » : d'abord N1 1AA, puis N10 et la suite ; une espace après le district l'arrête là
+      const inDistrict = key.slice(0, -3) === m[1].toUpperCase();
+      if (inDistrict) exact.push(code); else if (!m[2]) longer.push(code);
+    });
+    const sorted = (list) => list.sort((a, b) => a.pc.localeCompare(b.pc));
+    return sorted(exact).concat(sorted(longer)).slice(0, limit).map(byPostcode);
+  }
+
+  // Pendant la frappe : lieux, rues et codes postaux dont le nom commence comme le texte, même incomplet
+  const LIMIT = 8;
+  async function suggest(query) {
+    const [json] = await Promise.all([loadRegistry(), placesApi.ready.catch(console.error)]);
+    const parsed = parse(query);
+    const codes = postcodesFrom(json, query, LIMIT);
+    if (codes.length) return { results: codes };
+    if (parsed.postcode || parsed.number) return search(query);
+    if (parsed.street.join('').length < 2) return { results: [] };
+    for (const loose of [false, true]) {
+      const places = placesApi.find(query, loose);
+      const streets = findStreets(json, parsed, loose);
+      const asked = placesApi.kindWord(query); // « hosp », « embassy », « consulat » : des lieux d'abord
+      const kept = places.slice(0, streets.length ? (asked ? 6 : 3) : LIMIT);
+      const whole = distinct(streets.filter((x) => x.best === 4).map((x) => x.entry));
+      const others = distinct(streets.filter((x) => x.best < 4).map((x) => x.entry));
+      const named = kept.filter((x) => x.exact);
+      // Rue au nom complet, lieu au nom complet, puis débuts de noms ; les lieux gardent toujours leurs places
+      const exactPlaces = named.map(placeResult);
+      const otherPlaces = kept.filter((x) => !x.exact).map(placeResult);
+      const room = LIMIT - kept.length;
+      const first = whole.slice(0, room).map((x) => wholeStreet(x, json.echelle));
+      const next = others.slice(0, room - first.length).map((x) => wholeStreet(x, json.echelle));
+      const all = asked ? [...exactPlaces, ...otherPlaces, ...first, ...next] : [...first, ...exactPlaces, ...next, ...otherPlaces];
+      if (all.length) return { closest: loose, results: all };
+    }
+    return { results: [] };
+  }
+
+  async function search(query) {
+    const json = await loadRegistry();
+    const parsed = parse(query);
+    const { street, number, postcode } = parsed;
+    // Code postal seul : son centre (Code-Point Open)
+    if (postcode && !street.length) {
+      const code = json.codes.get(postcode.replace(/\s/g, ''));
+      return { results: code ? [byPostcode(code)] : [] };
+    }
+    if (!street.length) return { results: [] };
+    let closest = false;
+    let scored = findStreets(json, parsed);
+    if (!scored.length) { scored = findStreets(json, parsed, true); closest = scored.length > 0; }
+    // District tapé avec la rue mais faux : la rue ailleurs plutôt que rien
+    if (!scored.length && parsed.district) { scored = findStreets(json, { ...parsed, district: null }, true); closest = scored.length > 0; }
+    const top = scored[0]?.best;
     const streets = scored.filter((x) => x.best === top).map((x) => x.entry).slice(0, 30);
-    if (!number) {
-      return { results: streets.slice(0, 8).map((entry) => ({ ...resultFor(entry, json.echelle, Math.floor(entry.list.length / 2)),
-        label: `${entry.fr}, ${entry.pc ? `${entry.pc} ` : ''}${townOf(entry)}`, number: null })) };
-    }
+    if (!number) return { closest, results: distinct(streets).slice(0, LIMIT).map((entry) => wholeStreet(entry, json.echelle)) };
     const exact = streets.map((entry) => ({ entry, index: entry.list.findIndex((n) => n.toUpperCase() === number) })).filter((x) => x.index >= 0);
-    if (exact.length) return { results: exact.map((x) => resultFor(x.entry, json.echelle, x.index)) };
+    if (exact.length) return { closest, results: exact.map((x) => resultFor(x.entry, json.echelle, x.index)) };
     // Numéro absent d'OpenStreetMap : position estimée entre les numéros voisins (signalée), puis numéros existants les plus proches
     const wanted = numeric(number);
     const near = [];
@@ -347,21 +454,77 @@
     return { missing: number, results: [...estimates, ...near.slice(0, 6 - Math.min(estimates.length, 3))] };
   }
 
+  // Liste de résultats : clavier (flèches, Entrée, Échap) et souris
+  const safe = (text) => String(text).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  let active = -1;
+  let turn = 0; // seule la dernière frappe affiche ses résultats
+  let timer = null;
+  const close = () => { results.hidden = true; results.innerHTML = ''; active = -1; input.setAttribute('aria-expanded', 'false'); input.removeAttribute('aria-activedescendant'); };
+  function list(items) {
+    close();
+    found = items.slice(0, LIMIT);
+    if (!found.length) return;
+    results.innerHTML = found.map((r, i) => `<li role="presentation"><button type="button" role="option" tabindex="-1" id="address-option-${i}" aria-selected="false" class="action" data-i="${i}">${safe(label(r))}`
+      + `${r.estimated ? ` (${t('addressEstimate')})` : ''}${r.place ? `<small>${safe(r.place.adresse)}</small>` : ''}</button></li>`).join('');
+    results.hidden = false;
+    input.setAttribute('aria-expanded', 'true');
+  }
+  function pick(i) {
+    const buttons = [...results.querySelectorAll('[data-i]')];
+    active = (i + buttons.length) % buttons.length;
+    buttons.forEach((b, k) => b.setAttribute('aria-selected', String(k === active)));
+    buttons[active].scrollIntoView({ block: 'nearest' });
+    input.setAttribute('aria-activedescendant', buttons[active].id);
+  }
+  const choose = (r) => { turn += 1; clearTimeout(timer); input.value = r.label; show(r).catch((error) => { console.error(error); say(t('addressError')); }); };
+
+  input.addEventListener('input', () => {
+    clearTimeout(timer);
+    turn += 1;
+    const mine = turn;
+    const query = input.value.trim();
+    if (!query) { say(''); close(); marker.clearLayers(); return; }
+    if (query.length < 2) { say(''); close(); return; }
+    timer = setTimeout(async () => {
+      try {
+        if (!registry) say(t('addressSearching'));
+        const outcome = await suggest(query);
+        if (mine !== turn) return;
+        list(outcome.results);
+        say(!found.length ? (query.length > 3 ? t('addressNone') : '') : outcome.missing ? t('addressMissing').replace('{n}', outcome.missing) : outcome.closest ? t('addressClosest') : '');
+      } catch (error) {
+        console.error(error);
+        if (mine === turn) say(t('addressError'));
+      }
+    }, 150);
+  });
+  input.addEventListener('keydown', (e) => {
+    if (results.hidden) return;
+    if (e.key === 'ArrowDown') { e.preventDefault(); pick(active + 1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); pick(active < 0 ? -1 : active - 1); }
+    else if (e.key === 'Escape') { e.preventDefault(); say(''); close(); }
+  });
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (!results.hidden && active >= 0) { choose(found[active]); return; }
     const query = input.value.trim();
     if (!query) return;
+    clearTimeout(timer);
+    turn += 1;
+    const mine = turn;
+    close();
     say(t('addressSearching'));
-    results.hidden = true;
-    results.innerHTML = '';
     try {
-      const outcome = await search(query);
-      found = outcome.results;
-      if (!found.length) { say(t('addressNone')); return; }
-      if (!outcome.missing && found.length === 1) { show(found[0]); return; }
-      say(outcome.missing ? t('addressMissing').replace('{n}', outcome.missing) : t('addressChoose'));
-      results.innerHTML = found.slice(0, 8).map((r, i) => `<li><button type="button" class="action" data-i="${i}">${label(r)}${r.estimated ? ` (${t('addressEstimate')})` : ''}</button></li>`).join('');
-      results.hidden = false;
+      const outcome = await suggest(query);
+      if (mine !== turn) return;
+      const [first] = outcome.results;
+      if (!first) { say(t('addressNone')); return; }
+      // Une seule réponse, ou une seule qui porte exactement le nom tapé
+      const same = (r) => split(r.label).join(' ') === split(query).join(' ');
+      const only = outcome.results.length === 1 ? first : outcome.results.find(same);
+      if (only && !outcome.missing && !outcome.closest) { choose(only); return; }
+      list(outcome.results);
+      say(outcome.missing ? t('addressMissing').replace('{n}', outcome.missing) : t(outcome.closest ? 'addressClosest' : outcome.results.every((r) => r.place) ? 'addressPlaces' : 'addressChoose'));
     } catch (error) {
       console.error(error);
       say(t('addressError'));
@@ -394,8 +557,7 @@
   });
   results.addEventListener('click', (e) => {
     const button = e.target.closest('[data-i]');
-    if (button) show(found[Number(button.dataset.i)]);
+    if (button) choose(found[Number(button.dataset.i)]);
   });
-  input.addEventListener('input', () => { if (!input.value) { say(''); results.hidden = true; marker.clearLayers(); } });
-  onLanguage(() => { if (!results.hidden) { results.hidden = true; say(''); } });
+  onLanguage(() => { if (!results.hidden) { close(); say(''); } });
 })();

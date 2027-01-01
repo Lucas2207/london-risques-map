@@ -301,6 +301,8 @@ body.country-open #commune-card { display: none; }
 .address .note, .address ul { grid-column: 1 / -1; margin: 0; }
 .address ul { list-style: none; padding: 0; display: grid; gap: 4px; }
 .address li button { width: 100%; text-align: left; }
+.address li button small { display: block; color: var(--muted); }
+.address li button[aria-selected="true"] { outline: 2px solid var(--accent); outline-offset: -2px; }
 .address-popup details { margin: 4px 0; }
 .address-popup summary { cursor: pointer; }
 .address-popup details > :not(summary) { margin-left: 14px; }
