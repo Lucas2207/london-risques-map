@@ -48,11 +48,11 @@ function supplySectionHtml(p) {
 
 let supplyLegend = () => '';
 (() => {
-  const COLORS = { fuel: '#ca8a04', fast: '#047857', slow: '#34d399' };
+  const COLORS = { fuel: '#166534', fast: '#2563eb', slow: '#0ea5e9' };
   const boxes = { 'supply-fuel': 0, 'supply-ev': 1 };
   const scope = document.getElementById('supply-scope');
   const power = document.getElementById('supply-power');
-  const draw = pointLayer({ limit: 2900, far: 3.5 });
+  const draw = pointLayer({ limit: 2900, far: 3.5, shape: (p) => (p.kind === 0 ? 'triangle' : 'bolt') });
   const on = (id) => checkbox(id).checked;
   const escape = (text) => String(text ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const colorOf = (p) => (p.kind === 0 ? COLORS.fuel : p.fast ? COLORS.fast : COLORS.slow);
@@ -95,10 +95,10 @@ let supplyLegend = () => '';
   onLanguage(stamp);
   supplyReady.then(stamp);
 
-  supplyLegend = () => {
-    const dot = (color, key) => `<div><i class="swatch dot" style="background:${color}"></i><span>${t(key)}</span></div>`;
-    return (checkbox('supply-fuel')?.checked ? dot(COLORS.fuel, 'near_station') : '')
-      + (checkbox('supply-ev')?.checked ? dot(COLORS.fast, 'evFast') + (power.value === 'all' ? dot(COLORS.slow, 'evSlow') : '') : '');
-  };
+  supplyLegend = () => legendGroup(t('supply'), [
+    checkbox('supply-fuel').checked && ['triangle', COLORS.fuel, t('near_station')],
+    checkbox('supply-ev').checked && ['bolt', COLORS.fast, t('evFast')],
+    checkbox('supply-ev').checked && power.value === 'all' && ['bolt', COLORS.slow, t('evSlow')],
+  ].filter(Boolean));
   power.addEventListener('change', () => mapLegend.refresh());
 })();

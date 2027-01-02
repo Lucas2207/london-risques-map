@@ -2,28 +2,29 @@
 // Données : scripts/build_ecoles.py, build_commerces.py et build_lieux_utiles.py, refaites chaque semaine (automatisation/maj-donnees.yml).
 const lieuxUtilesReady = getJson('lieux_utiles.json'); // partagé avec places.js (fiches, recherche par nom)
 // range : genres du fichier gardés [premier, dernier exclu] ; own : rubrique à part dans la fiche d'un borough et le comparateur ;
-// per : habitants du taux (0 : pas de taux) ; shape : forme des points, une par rubrique (la couleur dit le genre ; rond par défaut) ;
+// per : habitants du taux (0 : pas de taux) ; shape : forme des points, une par rubrique (la couleur dit le genre ; rond par défaut) ; start : genres affichés au départ (tous par défaut) ;
+// formes et couleurs communes aux cartes de Paris et de Bruxelles ;
 // steps : bornes fixes des classes, pour des lieux absents de la plupart des zones (celles-ci restent sans couleur)
 const AMENITIES = {
-  schools: { file: 'ecoles.json', kinds: 'niveaux', field: 'niveau', title: 'schools', prefix: 'sch_',
-    colors: ['#f59e0b', '#2563eb', '#7c3aed', '#0891b2', '#16a34a', '#db2777', '#111827'],
+  schools: { shape: 'square', file: 'ecoles.json', kinds: 'niveaux', field: 'niveau', title: 'schools', prefix: 'sch_',
+    colors: ['#f59e0b', '#e11d48', '#7c3aed', '#0891b2', '#1d4ed8', '#64748b', '#0f766e'],
     ramp: ['#e0ecf8', '#c0d8f0', '#97c0e4', '#69a3d5', '#4183c0', '#2362a3', '#0d4080'] },
-  shops: { shape: 'square', file: 'commerces.json', kinds: 'genres', field: 'genre', title: 'shops', prefix: 'shop_',
-    colors: ['#15803d', '#65a30d', '#b45309', '#b91c1c', '#0d9488', '#1d4ed8', '#7e22ce'],
-    ramp: ['#e2f2dd', '#c4e5bb', '#9dd293', '#70ba6c', '#459c4c', '#247c36', '#0b5a24'] },
-  embassies: { shape: 'triangle', file: 'lieux_utiles.json', source: lieuxUtilesReady, range: [0, 2], own: true, per: 0, note: () => t('embassiesNote'), kinds: 'genres', field: 'genre', title: 'placeEmbassies', prefix: 'place_',
-    colors: ['#1e40af', '#38bdf8'], steps: { count: [1, 2, 3, 6, 11, 21, 51], km2: [0, 1, 5, 10, 20, 50, 100] },
+  shops: { file: 'commerces.json', kinds: 'genres', field: 'genre', title: 'shops', prefix: 'shop_',
+    colors: ['#b91c1c', '#f97316', '#ca8a04', '#be185d', '#16a34a', '#0891b2', '#7c3aed'], start: [0, 1],
+    ramp: ['#fdebd3', '#fdd3a2', '#fdb06a', '#f98a3c', '#ec6a1e', '#cf4a0a', '#a52f05'] },
+  embassies: { shape: 'diamond', file: 'lieux_utiles.json', source: lieuxUtilesReady, range: [0, 2], own: true, per: 0, note: () => t('embassiesNote'), kinds: 'genres', field: 'genre', title: 'placeEmbassies', prefix: 'place_',
+    colors: ['#eab308', '#a16207'], steps: { count: [1, 2, 3, 6, 11, 21, 51], km2: [0, 1, 5, 10, 20, 50, 100] },
     ramp: ['#fdebd3', '#fdd3a2', '#fdb06a', '#f98a3c', '#ec6a1e', '#cf4a0a', '#a52f05'] },
   hospitals: { shape: 'cross', file: 'lieux_utiles.json', source: lieuxUtilesReady, range: [2, 6], own: true, per: 1e5, note: () => placesApi.hospitalsNote(), kinds: 'genres', field: 'genre', title: 'placeHospitals', prefix: 'place_',
-    colors: ['#dc2626', '#f97316', '#9333ea', '#a16207'], steps: { count: [1, 2, 3, 4, 6, 11], rate: [0, 0.5, 1, 2, 5, 10, 20, 50, 100, 200], km2: [0, 0.1, 0.5, 1, 5, 10, 20] },
-    ramp: ['#d9f3ef', '#b3e5de', '#82d1c8', '#4fb8ae', '#2ea39a', '#168a82', '#066b66'] },
+    colors: ['#dc2626', '#2563eb', '#7c3aed', '#a16207'], steps: { count: [1, 2, 3, 4, 6, 11], rate: [0, 0.5, 1, 2, 5, 10, 20, 50, 100, 200], km2: [0, 0.1, 0.5, 1, 5, 10, 20] },
+    ramp: ['#fee5d9', '#fcc3ab', '#fc9c7d', '#f8705a', '#e5443b', '#c91d23', '#99000d'] },
 };
 const GROUPED_AMENITIES = Object.keys(AMENITIES).filter((id) => !AMENITIES[id].own);
 const amenityReady = Object.fromEntries(Object.entries(AMENITIES).map(([id, def]) => [id, (def.source || getJson(def.file)).then((json) => {
   const at = Object.fromEntries(json.champs.map((name, i) => [name, i]));
   const [first, end] = def.range || [0, json[def.kinds].length];
   def.kindList = json[def.kinds].slice(first, end);
-  def.shown = new Set(def.kindList.keys()); // genres choisis : points et nombre par zone
+  def.shown = new Set(def.start || def.kindList.keys()); // genres choisis : points et nombre par zone
   def.updated = json.maj;
   def.points = json.points.filter((row) => row[at[def.field]] >= first && row[at[def.field]] < end).map((row) => ({ row, lon: row[at.lon], lat: row[at.lat], kind: row[at[def.field]] - first, get: (name) => row[at[name]],
     communes: json.boroughs[row[at.borough]], quartiers: json.wards[row[at.ward]], secteurs: json.lsoa[row[at.lsoa]] }));
@@ -114,13 +115,20 @@ function stepScale(values, steps, palette, whole) {
   return { colorOf: (v) => (v ? colors[Math.max(0, from.filter((s) => v >= s).length - 1)] : null), classes: () => (most ? from.map((s, i) => [colors[i], label(s, i)]) : []) };
 }
 
-// Formes des points, à surface à peu près égale à celle du rond de même rayon (le losange est pris par les postes électriques)
+// Formes des points pour un rond de rayon 1 : mêmes tracés sur les cartes de Paris, Bruxelles et Londres
 const POINT_SHAPES = {
-  square: [[-0.89, -0.89], [0.89, -0.89], [0.89, 0.89], [-0.89, 0.89]],
-  triangle: [[0, -1.45], [1.3, 0.8], [-1.3, 0.8]],
-  cross: [[-0.45, -1.15], [0.45, -1.15], [0.45, -0.45], [1.15, -0.45], [1.15, 0.45], [0.45, 0.45], [0.45, 1.15], [-0.45, 1.15], [-0.45, 0.45], [-1.15, 0.45], [-1.15, -0.45], [-0.45, -0.45]],
+  square: [[-0.92, -0.92], [0.92, -0.92], [0.92, 0.92], [-0.92, 0.92]],
+  triangle: [[0, -1], [1.08, 1], [-1.08, 1]],
+  cross: [[-0.42, -1], [0.42, -1], [0.42, -0.42], [1, -0.42], [1, 0.42], [0.42, 0.42], [0.42, 1], [-0.42, 1], [-0.42, 0.42], [-1, 0.42], [-1, -0.42], [-0.42, -0.42]],
+  diamond: [[0, -1.15], [1.15, 0], [0, 1.15], [-1.15, 0]],
+  bolt: [[0.4, -1.2], [-0.85, 0.2], [-0.1, 0.2], [-0.4, 1.2], [0.85, -0.2], [0.1, -0.2]],
 };
 const ShapeMarker = L.CircleMarker.extend({
+  // Le losange et l'éclair dépassent le rayon : zone à redessiner élargie
+  _updateBounds() {
+    const size = this._radius * 1.3 + this._clickTolerance();
+    this._pxBounds = L.bounds(this._point.subtract([size, size]), this._point.add([size, size]));
+  },
   _updatePath() {
     const shape = POINT_SHAPES[this.options.shape];
     if (!shape) { L.CircleMarker.prototype._updatePath.call(this); return; }
@@ -137,8 +145,10 @@ const ShapeMarker = L.CircleMarker.extend({
   },
 });
 // Même forme, pour la légende et les boutons
-const shapeIcon = (shape, color) => `<svg class="shape-icon" viewBox="-10 -10 20 20" aria-hidden="true">${POINT_SHAPES[shape]
-  ? `<polygon points="${POINT_SHAPES[shape].map(([x, y]) => `${x * 6.3},${y * 6.3}`).join(' ')}" fill="${color}"/>` : `<circle r="6.3" fill="${color}"/>`}</svg>`;
+const shapeKey = (shape, color) => `<svg class="shape-key" viewBox="-1.9 -1.9 3.8 3.8" aria-hidden="true">${POINT_SHAPES[shape]
+  ? `<polygon points="${POINT_SHAPES[shape].map(([x, y]) => `${x * 1.15},${y * 1.15}`).join(' ')}"` : '<circle r="1.15"'} fill="${color}" stroke="currentColor" stroke-width="0.2" stroke-linejoin="round"/></svg>`;
+// Lignes de légende d'une section de lieux, sous son titre : [[forme, couleur, libellé], …]
+const legendGroup = (title, lines) => (lines.length ? `<p class="legend-group">${title}</p>${lines.map(([shape, color, label]) => `<div>${shapeKey(shape, color)}<span>${label}</span></div>`).join('')}` : '');
 
 // Couche de points (écoles, commerces, ravitaillement) : renvoie draw(points, couleur, fiche) ; draw(null) l'éteint.
 // Trop de points à l'écran (limit) : points fins dessinés d'un bloc, cliquables en zoomant.
@@ -146,25 +156,48 @@ map.createPane('amenityDots').style.zIndex = 398;
 map.getPane('amenityDots').style.pointerEvents = 'none';
 map.createPane('amenityPoints').style.zIndex = 398;
 const amenityDots = L.canvas({ pane: 'amenityDots' });
+// Taille commune à toutes les couches affichées : la plus petite de celles qu'elles demandent
+const pointLayers = new Set();
+const pointRadius = () => Math.min(...[...pointLayers].map((layer) => layer.radius()));
+const pointWeight = (radius) => (radius < 4 ? 0.5 : radius < 5 ? 0.8 : 1.2);
 // limit : nombre de points cliquables ; far : rayon aux petites échelles (zoom inférieur à 11)
 function pointLayer({ limit = 900, far = 5, shape } = {}) {
   const group = L.layerGroup();
-  let look = null;
-  let markers = new Map();
+  let fine = false;
+  let size = null;
+  let markers = new Map(); // point : { mark : la forme, target : zone de clic invisible, plus large que les petites formes }
+  const remove = (p) => { const { mark, target } = markers.get(p); group.removeLayer(mark); if (target) group.removeLayer(target); markers.delete(p); };
+  const layer = {
+    radius: () => { const zoom = map.getZoom(); return fine ? (zoom >= 13 ? 4 : zoom >= 12 ? 3.5 : 2.5) : zoom >= 14 ? 7 : zoom >= 11 ? 5 : far; },
+    resize() {
+      const radius = pointRadius();
+      if (radius === size) return;
+      size = radius;
+      markers.forEach(({ mark }) => { mark.setStyle({ weight: pointWeight(size) }); mark.setRadius(size); });
+    },
+  };
   return (list, colorOf, popup) => {
-    if (!list) { group.clearLayers().remove(); markers = new Map(); look = null; return; }
-    const fine = list.length > limit;
-    const radius = fine ? (map.getZoom() >= 12 ? 3 : 2) : map.getZoom() >= 14 ? 7 : map.getZoom() >= 11 ? 5 : far;
-    if (look !== `${fine}|${radius}`) { group.clearLayers(); markers = new Map(); look = `${fine}|${radius}`; }
+    if (!list) {
+      group.clearLayers().remove();
+      markers = new Map();
+      if (pointLayers.delete(layer)) pointLayers.forEach((other) => other.resize());
+      return;
+    }
+    if (fine !== list.length > limit) { group.clearLayers(); markers = new Map(); fine = !fine; }
+    pointLayers.add(layer);
     // Points déjà affichés gardés tels quels : ouvrir une fiche recentre la carte, et tout redessiner fermerait la fiche
     const wanted = new Set(list);
-    markers.forEach((marker, p) => { if (!wanted.has(p) && !(marker.getPopup() && marker.isPopupOpen())) { group.removeLayer(marker); markers.delete(p); } });
+    [...markers].forEach(([p, { target }]) => { if (!wanted.has(p) && !target?.isPopupOpen()) remove(p); });
+    pointLayers.forEach((other) => other.resize());
     list.forEach((p) => {
       if (markers.has(p)) return;
-      const style = { color: '#fff', fillColor: colorOf(p), fillOpacity: 0.95, radius, shape };
-      markers.set(p, fine ? new ShapeMarker([p.lat, p.lon], { ...style, renderer: amenityDots, pane: 'amenityDots', interactive: false, weight: 0.4 })
-        : new ShapeMarker([p.lat, p.lon], { ...style, pane: 'amenityPoints', weight: radius < 5 ? 0.8 : 1.2 }).bindPopup(() => popup(p), { maxWidth: 290 }));
-      group.addLayer(markers.get(p));
+      const at = [p.lat, p.lon];
+      const pane = fine ? 'amenityDots' : 'amenityPoints';
+      const mark = new ShapeMarker(at, { color: '#fff', fillColor: colorOf(p), fillOpacity: 0.95, radius: size, weight: pointWeight(size), shape: typeof shape === 'function' ? shape(p) : shape, pane, interactive: false, ...(fine ? { renderer: amenityDots } : {}) });
+      const target = fine ? null : L.circleMarker(at, { pane, radius: 9, stroke: false, fillOpacity: 0 }).bindPopup(() => popup(p), { maxWidth: 290 });
+      markers.set(p, { mark, target });
+      group.addLayer(mark);
+      if (target) group.addLayer(target);
     });
     group.addTo(map);
   };
@@ -255,7 +288,7 @@ let amenityLegend = () => '';
     const fill = () => {
       const def = AMENITIES[id];
       if (!def.kindList) return;
-      el(id, 'kinds').innerHTML = def.kindList.map((_, i) => `<button type="button" class="kind-chip" data-kind="${i}" aria-pressed="${def.shown.has(i)}">${shapeIcon(def.shape, def.colors[i])}${kindName(id, i)}</button>`).join('')
+      el(id, 'kinds').innerHTML = def.kindList.map((_, i) => `<button type="button" class="kind-chip" data-kind="${i}" aria-pressed="${def.shown.has(i)}">${shapeKey(def.shape, def.colors[i])}${kindName(id, i)}</button>`).join('')
         + `<button type="button" class="kind-chip every" data-kind="every">${t(def.shown.size === def.kindList.length ? 'kindsNone' : 'kindsAll')}</button>`;
       if (AMENITIES[id].updated) el(id, 'updated').textContent = `${t('updatedOn')} ${new Date(AMENITIES[id].updated).toLocaleDateString(LOCALES[lang], { year: 'numeric', month: 'long', day: 'numeric' })}. ${t('updatedWeekly')}`;
     };
@@ -290,6 +323,6 @@ let amenityLegend = () => '';
     amenityReady[id].then(() => { fill(); mapLegend.refresh(); });
   });
 
-  amenityLegend = () => Object.entries(AMENITIES).filter(([id, def]) => checkbox(`show-${id}`)?.checked && def.kindList).map(([id, def]) => def.kindList
-    .map((_, i) => (def.shown.has(i) ? `<div>${shapeIcon(def.shape, def.colors[i])}<span>${kindName(id, i)}</span></div>` : '')).join('')).join('');
+  amenityLegend = () => ['schools', 'shops', 'hospitals', 'embassies'].filter((id) => checkbox(`show-${id}`).checked && AMENITIES[id].kindList)
+    .map((id) => legendGroup(t(AMENITIES[id].title), [...AMENITIES[id].shown].sort((a, b) => a - b).map((i) => [AMENITIES[id].shape, AMENITIES[id].colors[i], kindName(id, i)]))).join('');
 })();
