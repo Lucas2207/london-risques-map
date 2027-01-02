@@ -380,3 +380,13 @@ path.leaflet-interactive:focus { outline: none; }
 
 /* Case masquée (couche sans données ouvertes) : le style des libellés l'emportait sur l'attribut hidden */
 label[hidden] { display: none !important; }
+
+/* Types à afficher (écoles, commerces, hôpitaux, ambassades) : plusieurs à la fois */
+.kind-chips { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0 8px; }
+.kind-chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border: 1px solid var(--line); border-radius: 12px; background: none; color: var(--muted); font: inherit; font-size: 11.5px; text-align: left; cursor: pointer; }
+.kind-chip[aria-pressed="false"] { text-decoration: line-through; opacity: .65; }
+.kind-chip[aria-pressed="true"] { background: var(--field); color: var(--text); }
+.shape-icon { flex: none; width: 20px; height: 20px; stroke: rgba(0,0,0,.45); stroke-width: 1; stroke-linejoin: round; }
+.kind-chip .shape-icon { width: 15px; height: 15px; margin-left: -3px; }
+.kind-chip[aria-pressed="false"] .shape-icon { opacity: .4; }
+.kind-chip.every { border-style: dashed; }

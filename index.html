@@ -95,21 +95,19 @@
       <details>
         <summary data-i18n="schools"></summary>
         <label><input type="checkbox" id="show-schools"> <span data-i18n="schoolsPoints"></span></label>
+        <div id="schools-kinds" class="kind-chips" role="group" data-i18n-aria="amenityKind"></div>
         <label><input type="checkbox" id="count-schools"> <span data-i18n="schoolsCount"></span></label>
-        <div id="schools-options" hidden>
-          <select id="schools-kind" data-i18n-aria="amenityKind"></select>
-          <div id="schools-area-options" hidden>
-            <select id="schools-level" data-i18n-aria="hLevel">
-              <option value="quartiers" data-i18n="hLevel_quartiers"></option>
-              <option value="communes" data-i18n="hLevel_communes"></option>
-              <option value="secteurs" data-i18n="hLevel_secteurs"></option>
-            </select>
-            <select id="schools-metric" data-i18n-aria="amenityMetric">
-              <option value="count" data-i18n="countWord"></option>
-              <option value="rate" data-i18n="per10k"></option>
-              <option value="km2" data-i18n="perKm2"></option>
-            </select>
-          </div>
+        <div id="schools-area-options" hidden>
+          <select id="schools-level" data-i18n-aria="hLevel">
+            <option value="quartiers" data-i18n="hLevel_quartiers"></option>
+            <option value="communes" data-i18n="hLevel_communes"></option>
+            <option value="secteurs" data-i18n="hLevel_secteurs"></option>
+          </select>
+          <select id="schools-metric" data-i18n-aria="amenityMetric">
+            <option value="count" data-i18n="countWord"></option>
+            <option value="rate" data-i18n="per10k"></option>
+            <option value="km2" data-i18n="perKm2"></option>
+          </select>
         </div>
         <p class="note" data-i18n="schoolsNote"></p>
         <p class="note" id="schools-updated"></p>
@@ -117,21 +115,19 @@
       <details>
         <summary data-i18n="placeHospitals"></summary>
         <label><input type="checkbox" id="show-hospitals"> <span data-i18n="showHospitals"></span></label>
+        <div id="hospitals-kinds" class="kind-chips" role="group" data-i18n-aria="amenityKind"></div>
         <label><input type="checkbox" id="count-hospitals"> <span data-i18n="hospitalsCount"></span></label>
-        <div id="hospitals-options" hidden>
-          <select id="hospitals-kind" data-i18n-aria="amenityKind"></select>
-          <div id="hospitals-area-options" hidden>
-            <select id="hospitals-level" data-i18n-aria="hLevel">
-              <option value="quartiers" data-i18n="hLevel_quartiers"></option>
-              <option value="communes" data-i18n="hLevel_communes"></option>
-              <option value="secteurs" data-i18n="hLevel_secteurs"></option>
-            </select>
-            <select id="hospitals-metric" data-i18n-aria="amenityMetric">
-              <option value="count" data-i18n="countWord"></option>
-              <option value="rate" data-i18n="per100k"></option>
-              <option value="km2" data-i18n="perKm2"></option>
-            </select>
-          </div>
+        <div id="hospitals-area-options" hidden>
+          <select id="hospitals-level" data-i18n-aria="hLevel">
+            <option value="quartiers" data-i18n="hLevel_quartiers"></option>
+            <option value="communes" data-i18n="hLevel_communes"></option>
+            <option value="secteurs" data-i18n="hLevel_secteurs"></option>
+          </select>
+          <select id="hospitals-metric" data-i18n-aria="amenityMetric">
+            <option value="count" data-i18n="countWord"></option>
+            <option value="rate" data-i18n="per100k"></option>
+            <option value="km2" data-i18n="perKm2"></option>
+          </select>
         </div>
         <p class="note" id="hospitals-note"></p>
         <p class="note" id="hospitals-updated"></p>
@@ -139,20 +135,18 @@
       <details>
         <summary data-i18n="placeEmbassies"></summary>
         <label><input type="checkbox" id="show-embassies"> <span data-i18n="showEmbassies"></span></label>
+        <div id="embassies-kinds" class="kind-chips" role="group" data-i18n-aria="amenityKind"></div>
         <label><input type="checkbox" id="count-embassies"> <span data-i18n="embassiesCount"></span></label>
-        <div id="embassies-options" hidden>
-          <select id="embassies-kind" data-i18n-aria="amenityKind"></select>
-          <div id="embassies-area-options" hidden>
-            <select id="embassies-level" data-i18n-aria="hLevel">
-              <option value="quartiers" data-i18n="hLevel_quartiers"></option>
-              <option value="communes" data-i18n="hLevel_communes"></option>
-              <option value="secteurs" data-i18n="hLevel_secteurs"></option>
-            </select>
-            <select id="embassies-metric" data-i18n-aria="amenityMetric">
-              <option value="count" data-i18n="countWord"></option>
-              <option value="km2" data-i18n="perKm2"></option>
-            </select>
-          </div>
+        <div id="embassies-area-options" hidden>
+          <select id="embassies-level" data-i18n-aria="hLevel">
+            <option value="quartiers" data-i18n="hLevel_quartiers"></option>
+            <option value="communes" data-i18n="hLevel_communes"></option>
+            <option value="secteurs" data-i18n="hLevel_secteurs"></option>
+          </select>
+          <select id="embassies-metric" data-i18n-aria="amenityMetric">
+            <option value="count" data-i18n="countWord"></option>
+            <option value="km2" data-i18n="perKm2"></option>
+          </select>
         </div>
         <p class="note" data-i18n="embassiesNote"></p>
         <p class="note" id="embassies-updated"></p>
@@ -160,21 +154,19 @@
       <details>
         <summary data-i18n="shops"></summary>
         <label><input type="checkbox" id="show-shops"> <span data-i18n="shopsPoints"></span></label>
+        <div id="shops-kinds" class="kind-chips" role="group" data-i18n-aria="amenityKind"></div>
         <label><input type="checkbox" id="count-shops"> <span data-i18n="shopsCount"></span></label>
-        <div id="shops-options" hidden>
-          <select id="shops-kind" data-i18n-aria="amenityKind"></select>
-          <div id="shops-area-options" hidden>
-            <select id="shops-level" data-i18n-aria="hLevel">
-              <option value="quartiers" data-i18n="hLevel_quartiers"></option>
-              <option value="communes" data-i18n="hLevel_communes"></option>
-              <option value="secteurs" data-i18n="hLevel_secteurs"></option>
-            </select>
-            <select id="shops-metric" data-i18n-aria="amenityMetric">
-              <option value="count" data-i18n="countWord"></option>
-              <option value="rate" data-i18n="per10k"></option>
-              <option value="km2" data-i18n="perKm2"></option>
-            </select>
-          </div>
+        <div id="shops-area-options" hidden>
+          <select id="shops-level" data-i18n-aria="hLevel">
+            <option value="quartiers" data-i18n="hLevel_quartiers"></option>
+            <option value="communes" data-i18n="hLevel_communes"></option>
+            <option value="secteurs" data-i18n="hLevel_secteurs"></option>
+          </select>
+          <select id="shops-metric" data-i18n-aria="amenityMetric">
+            <option value="count" data-i18n="countWord"></option>
+            <option value="rate" data-i18n="per10k"></option>
+            <option value="km2" data-i18n="perKm2"></option>
+          </select>
         </div>
         <p class="note" data-i18n="shopsNote"></p>
         <p class="note" id="shops-updated"></p>
